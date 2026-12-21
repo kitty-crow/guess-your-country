@@ -16,18 +16,42 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Windows, kittywin]
+    defaults:
+      run:
+        shell: powershell
     steps:
       - uses: actions/checkout@v6
         with:
           submodules: recursive
           token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.14
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
+      - name: Verify locally installed Node.js, Bun and npm
+        run: |
+          $nodeDir = Join-Path $env:LOCALAPPDATA 'pi-node\current'
+          $bunDir = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links'
+          if (Test-Path (Join-Path $nodeDir 'node.exe')) {
+            $env:Path = "$nodeDir;$env:Path"
+            $nodeDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+          if (Test-Path (Join-Path $bunDir 'bun.exe')) {
+            $env:Path = "$bunDir;$env:Path"
+            $bunDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+          $node = Get-Command node.exe -ErrorAction Stop
+          $bun = Get-Command bun.exe -ErrorAction Stop
+          $npm = Get-Command npm.cmd -ErrorAction Stop
+          $nodeVersion = & $node.Source --version
+          if ($LASTEXITCODE -ne 0) { throw 'Node.js failed to start' }
+          $bunVersion = & $bun.Source --version
+          if ($LASTEXITCODE -ne 0) { throw 'Bun failed to start' }
+          $npmVersion = & $npm.Source --version
+          if ($LASTEXITCODE -ne 0) { throw 'npm.cmd failed to start' }
+          Write-Host "Node.js $nodeVersion ($($node.Source))"
+          Write-Host "Bun $bunVersion ($($bun.Source))"
+          Write-Host "npm $npmVersion ($($npm.Source))"
+          if ([version]$nodeVersion.TrimStart('v') -lt [version]'22.18.0') { throw 'Node.js 22.18.0 or newer is required' }
+          if ([version]$bunVersion -lt [version]'1.3.14') { throw 'Bun 1.3.14 or newer is required' }
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun test
@@ -36,7 +60,7 @@ jobs:
       - run: bun vendor/pages/src/cli.ts build pages.config.ts
       - run: bun install
         working-directory: vendor/pages
-      - run: bunx playwright install chromium
+      - run: bun x playwright install chromium
         working-directory: vendor/pages
       - run: bun vendor/pages/src/cli.ts audit-mobile site
       - uses: actions/cache@v4
@@ -62,7 +86,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, kittywin]
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
