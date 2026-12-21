@@ -15,7 +15,6 @@ for the 500 largest settlements.
 - `settlementTendency(country, questionId)` returns an attenuated,
   population-weighted mean of the urban traits.
 
-Area and density thresholds produce weak proxy evidence, with a weight of
-0.35, for extent and crowding questions. Unknown traits score zero. The
-module performs no network requests and does not modify the source data.
-See [coverage methodology](../settlement-coverage.md).
+Extent and density traits are ±0.35 at the specified thresholds and zero otherwise.
+
+Side effects: none. See [coverage methodology](../settlement-coverage.md).

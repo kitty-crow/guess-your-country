@@ -19,7 +19,7 @@ interface Settlement {
 
 function csvFields(line: string): string[] {
     return Array.from(line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g), match =>
-        (match[1] ?? match[2] ?? '').replaceAll('""', '"'));
+        (match[1] ?? (match[2] ?? '')).replaceAll('""', '"'));
 }
 
 function field(fields: readonly string[], columns: readonly string[], name: string): string {

@@ -88,10 +88,12 @@ bun scripts/evaluate.ts /path/to/held-out-labels.json
 bun scripts/evaluate.ts /path/to/held-out-labels.json --release
 ```
 
-The release-mode command fails unless catalogue share is at least 30%, the
-effective sample size is at least 300, and the estimated lower 95% bound on
-joint accuracy is at least 30%. The stretch target is 50%. Review the sampling protocol separately.
-Country-only performance is reported separately and must not be confused
-with exact city accuracy.
+Release mode exits nonzero below any threshold:
 
-Keep the development branch unpublished until the release criteria are met.
+- Catalogue share: 30%.
+- Effective sample size: 300.
+- Lower 95% bound on joint accuracy: 30% (stretch target: 50%).
+
+Review the sampling protocol before interpreting the confidence interval.
+
+
