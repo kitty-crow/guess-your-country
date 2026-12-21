@@ -45,7 +45,7 @@ jobs:
           bun.exe -e "const nodeVersion = Bun.spawnSync(['node.exe', '--version']).stdout.toString().trim().replace(/^v/, ''); if (!Bun.semver.satisfies(nodeVersion, '>=22.18.0') || !Bun.semver.satisfies(Bun.version, '>=1.3.14')) throw new Error('Node.js >=22.18.0 and Bun >=1.3.14 are required');" || exit /b 1
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
-      - run: bun test
+      - run: bun run test
       - run: bun run bundle
       - run: bun run check
       - run: bun vendor/pages/src/cli.ts build pages.config.ts

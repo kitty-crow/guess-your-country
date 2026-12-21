@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
+    "test": "bun test ./tests",
     "bundle": "vite build",
     "build": "bun run bundle && bun vendor/pages/src/cli.ts build pages.config.ts",
     "check": "bun vendor/pages/src/cli.ts check pages.config.ts",
