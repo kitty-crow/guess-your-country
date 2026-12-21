@@ -24,9 +24,10 @@ MobileBERT is loaded in a dedicated browser worker on the first written response
 
 The workflow runs on the KittyWin self-hosted runner and builds JavaScript artefacts from strict TypeScript, compiles HTML from `templates/` with the pinned Pages submodule, checks and deploys the resulting `site/` artefact. Select GitHub Actions as the Pages source in repository settings. Private submodules may require a repository Actions secret called `SUBMODULE_TOKEN` with read access to all submodules.
 
-Code Guards is pinned in `vendor/code-guards` and runs all guards with strict mode, tests included and progress enabled.
+Code Guards requires Python 3.12 and the native CPU inference dependencies in `.github/requirements-code-guards.txt`. It is pinned in `vendor/code-guards` and runs all guards with strict mode, tests included and progress enabled.
 
 ```sh
+python -m pip install -r .github/requirements-code-guards.txt
 cd vendor/code-guards
 bun install
 cd ../..
