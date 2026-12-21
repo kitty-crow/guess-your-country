@@ -1,0 +1,1141 @@
+{
+  "source": "https://en.wikipedia.org/w/index.php?title=List_of_metro_systems&oldid=1392688347",
+  "revision": 1392688347,
+  "sourceSha256": "2b5650af1c41940aa81e42f81721fea0e7d164f8580349f1154e557b82164236",
+  "facts": [
+    {
+      "settlementId": "un:5590",
+      "city": "Jakarta",
+      "country": "ID",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:6249",
+      "city": "Dhaka",
+      "country": "BD",
+      "firstListedMetroYear": 2022
+    },
+    {
+      "settlementId": "un:6030",
+      "city": "Tōkyō (Tokyo)",
+      "country": "JP",
+      "firstListedMetroYear": 1927
+    },
+    {
+      "settlementId": "un:11738",
+      "city": "Shanghai",
+      "country": "CN",
+      "firstListedMetroYear": 1993
+    },
+    {
+      "settlementId": "un:11306",
+      "city": "Guangzhou",
+      "country": "CN",
+      "firstListedMetroYear": 1997
+    },
+    {
+      "settlementId": "un:4435",
+      "city": "Al-Qahirah (Cairo)",
+      "country": "EG",
+      "firstListedMetroYear": 1987
+    },
+    {
+      "settlementId": "un:2369",
+      "city": "Manila",
+      "country": "PH",
+      "firstListedMetroYear": 1984
+    },
+    {
+      "settlementId": "un:11821",
+      "city": "Kolkata",
+      "country": "IN",
+      "firstListedMetroYear": 1984
+    },
+    {
+      "settlementId": "un:332",
+      "city": "Seoul",
+      "country": "KR",
+      "firstListedMetroYear": 1974
+    },
+    {
+      "settlementId": "un:7945",
+      "city": "Mumbai",
+      "country": "IN",
+      "firstListedMetroYear": 2014
+    },
+    {
+      "settlementId": "un:7303",
+      "city": "São Paulo",
+      "country": "BR",
+      "firstListedMetroYear": 1974
+    },
+    {
+      "settlementId": "un:2286",
+      "city": "Krung Thep Maha Nakhon (Bangkok)",
+      "country": "TH",
+      "firstListedMetroYear": 1999
+    },
+    {
+      "settlementId": "un:5439",
+      "city": "Ciudad de México (Mexico City)",
+      "country": "MX",
+      "firstListedMetroYear": 1969
+    },
+    {
+      "settlementId": "un:9020",
+      "city": "Beijing",
+      "country": "CN",
+      "firstListedMetroYear": 1971
+    },
+    {
+      "settlementId": "un:8021",
+      "city": "Lahore",
+      "country": "PK",
+      "firstListedMetroYear": 2020
+    },
+    {
+      "settlementId": "un:2626",
+      "city": "Istanbul",
+      "country": "TR",
+      "firstListedMetroYear": 1989
+    },
+    {
+      "settlementId": "un:2485",
+      "city": "Moskva (Moscow)",
+      "country": "RU",
+      "firstListedMetroYear": 1935
+    },
+    {
+      "settlementId": "un:5435",
+      "city": "Ho Chi Minh City",
+      "country": "VN",
+      "firstListedMetroYear": 2024
+    },
+    {
+      "settlementId": "un:4459",
+      "city": "Buenos Aires",
+      "country": "AR",
+      "firstListedMetroYear": 1913
+    },
+    {
+      "settlementId": "un:8354",
+      "city": "New York City",
+      "country": "US",
+      "firstListedMetroYear": 1904
+    },
+    {
+      "settlementId": "un:11478",
+      "city": "Shenzhen",
+      "country": "CN",
+      "firstListedMetroYear": 2004
+    },
+    {
+      "settlementId": "un:9949",
+      "city": "Bengaluru",
+      "country": "IN",
+      "firstListedMetroYear": 2011
+    },
+    {
+      "settlementId": "un:4490",
+      "city": "Osaka",
+      "country": "JP",
+      "firstListedMetroYear": 1933
+    },
+    {
+      "settlementId": "un:1265",
+      "city": "Lagos",
+      "country": "NG",
+      "firstListedMetroYear": 2023
+    },
+    {
+      "settlementId": "un:1725",
+      "city": "Los Angeles",
+      "country": "US",
+      "firstListedMetroYear": 1993
+    },
+    {
+      "settlementId": "un:10747",
+      "city": "Chennai",
+      "country": "IN",
+      "firstListedMetroYear": 2015
+    },
+    {
+      "settlementId": "un:1987",
+      "city": "Lima",
+      "country": "PE",
+      "firstListedMetroYear": 2011
+    },
+    {
+      "settlementId": "un:5938",
+      "city": "London",
+      "country": "GB",
+      "firstListedMetroYear": 1890
+    },
+    {
+      "settlementId": "un:7935",
+      "city": "Rio de Janeiro",
+      "country": "BR",
+      "firstListedMetroYear": 1979
+    },
+    {
+      "settlementId": "un:2994",
+      "city": "Paris",
+      "country": "FR",
+      "firstListedMetroYear": 1900
+    },
+    {
+      "settlementId": "un:9913",
+      "city": "Hyderabad",
+      "country": "IN",
+      "firstListedMetroYear": 2017
+    },
+    {
+      "settlementId": "un:5264",
+      "city": "Tehrān (Tehran)",
+      "country": "IR",
+      "firstListedMetroYear": 2000
+    },
+    {
+      "settlementId": "un:12128",
+      "city": "Taipei",
+      "country": "TW",
+      "firstListedMetroYear": 1996
+    },
+    {
+      "settlementId": "un:1629",
+      "city": "Kuala Lumpur",
+      "country": "MY",
+      "firstListedMetroYear": 1996
+    },
+    {
+      "settlementId": "un:11632",
+      "city": "Suzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2012
+    },
+    {
+      "settlementId": "un:6408",
+      "city": "Ahmedabad",
+      "country": "IN",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:11700",
+      "city": "Hangzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2012
+    },
+    {
+      "settlementId": "un:10474",
+      "city": "Wuhan",
+      "country": "CN",
+      "firstListedMetroYear": 2004
+    },
+    {
+      "settlementId": "un:9414",
+      "city": "Tianjin",
+      "country": "CN",
+      "firstListedMetroYear": 1984
+    },
+    {
+      "settlementId": "un:5245",
+      "city": "Nagoya",
+      "country": "JP",
+      "firstListedMetroYear": 1957
+    },
+    {
+      "settlementId": "un:8833",
+      "city": "Chongqing",
+      "country": "CN",
+      "firstListedMetroYear": 2004
+    },
+    {
+      "settlementId": "un:2961",
+      "city": "Ar-Riyāḑ (Riyadh)",
+      "country": "SA",
+      "firstListedMetroYear": 2024
+    },
+    {
+      "settlementId": "un:8616",
+      "city": "Pune",
+      "country": "IN",
+      "firstListedMetroYear": 2022
+    },
+    {
+      "settlementId": "un:11254",
+      "city": "Nanjing",
+      "country": "CN",
+      "firstListedMetroYear": 2005
+    },
+    {
+      "settlementId": "un:2380",
+      "city": "Santiago",
+      "country": "CL",
+      "firstListedMetroYear": 1975
+    },
+    {
+      "settlementId": "un:6602",
+      "city": "Chengdu",
+      "country": "CN",
+      "firstListedMetroYear": 2010
+    },
+    {
+      "settlementId": "un:10098",
+      "city": "Shenyang",
+      "country": "CN",
+      "firstListedMetroYear": 2010
+    },
+    {
+      "settlementId": "un:3440",
+      "city": "Madrid",
+      "country": "ES",
+      "firstListedMetroYear": 1919
+    },
+    {
+      "settlementId": "un:2925",
+      "city": "Toronto",
+      "country": "CA",
+      "firstListedMetroYear": 1954
+    },
+    {
+      "settlementId": "un:7072",
+      "city": "Mashhad",
+      "country": "IR",
+      "firstListedMetroYear": 2011
+    },
+    {
+      "settlementId": "un:865",
+      "city": "Dubai",
+      "country": "AE",
+      "firstListedMetroYear": 2009
+    },
+    {
+      "settlementId": "un:8371",
+      "city": "Xi'an",
+      "country": "CN",
+      "firstListedMetroYear": 2011
+    },
+    {
+      "settlementId": "un:9765",
+      "city": "Kochi",
+      "country": "IN",
+      "firstListedMetroYear": 2017
+    },
+    {
+      "settlementId": "un:1975",
+      "city": "Hà Nội (Hanoi)",
+      "country": "VN",
+      "firstListedMetroYear": 2021
+    },
+    {
+      "settlementId": "un:9717",
+      "city": "Lucknow",
+      "country": "IN",
+      "firstListedMetroYear": 2017
+    },
+    {
+      "settlementId": "un:165",
+      "city": "Singapore",
+      "country": "SG",
+      "firstListedMetroYear": 1987
+    },
+    {
+      "settlementId": "un:9574",
+      "city": "Zhengzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2013
+    },
+    {
+      "settlementId": "un:10990",
+      "city": "Hefei",
+      "country": "CN",
+      "firstListedMetroYear": 2016
+    },
+    {
+      "settlementId": "un:568",
+      "city": "Saint Petersburg",
+      "country": "RU",
+      "firstListedMetroYear": 1955
+    },
+    {
+      "settlementId": "un:1455",
+      "city": "Santo Domingo",
+      "country": "DO",
+      "firstListedMetroYear": 2009
+    },
+    {
+      "settlementId": "un:9738",
+      "city": "Harbin",
+      "country": "CN",
+      "firstListedMetroYear": 2013
+    },
+    {
+      "settlementId": "un:9603",
+      "city": "Kanpur",
+      "country": "IN",
+      "firstListedMetroYear": 2021
+    },
+    {
+      "settlementId": "un:7802",
+      "city": "Belo Horizonte",
+      "country": "BR",
+      "firstListedMetroYear": 1986
+    },
+    {
+      "settlementId": "un:12032",
+      "city": "Wenzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:2139",
+      "city": "Sydney",
+      "country": "AU",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:3099",
+      "city": "Guadalajara",
+      "country": "MX",
+      "firstListedMetroYear": 1994
+    },
+    {
+      "settlementId": "un:8064",
+      "city": "Jaipur",
+      "country": "IN",
+      "firstListedMetroYear": 2015
+    },
+    {
+      "settlementId": "un:8609",
+      "city": "Taiyuan",
+      "country": "CN",
+      "firstListedMetroYear": 2020
+    },
+    {
+      "settlementId": "un:5068",
+      "city": "Barcelona",
+      "country": "ES",
+      "firstListedMetroYear": 1924
+    },
+    {
+      "settlementId": "un:6218",
+      "city": "Monterrey",
+      "country": "MX",
+      "firstListedMetroYear": 1991
+    },
+    {
+      "settlementId": "un:3082",
+      "city": "Toshkent (Tashkent)",
+      "country": "UZ",
+      "firstListedMetroYear": 1977
+    },
+    {
+      "settlementId": "un:2715",
+      "city": "Ürümqi",
+      "country": "CN",
+      "firstListedMetroYear": 2018
+    },
+    {
+      "settlementId": "un:8535",
+      "city": "Recife",
+      "country": "BR",
+      "firstListedMetroYear": 1985
+    },
+    {
+      "settlementId": "un:7747",
+      "city": "Chicago",
+      "country": "US",
+      "firstListedMetroYear": 1892
+    },
+    {
+      "settlementId": "un:10816",
+      "city": "Qingdao",
+      "country": "CN",
+      "firstListedMetroYear": 2015
+    },
+    {
+      "settlementId": "un:4941",
+      "city": "Ankara",
+      "country": "TR",
+      "firstListedMetroYear": 1997
+    },
+    {
+      "settlementId": "un:5114",
+      "city": "Karaj",
+      "country": "IR",
+      "firstListedMetroYear": 2023
+    },
+    {
+      "settlementId": "un:5576",
+      "city": "Berlin",
+      "country": "DE",
+      "firstListedMetroYear": 1902
+    },
+    {
+      "settlementId": "un:8886",
+      "city": "Indore",
+      "country": "IN",
+      "firstListedMetroYear": 2025
+    },
+    {
+      "settlementId": "un:9912",
+      "city": "Jinan",
+      "country": "CN",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:10588",
+      "city": "Changsha",
+      "country": "CN",
+      "firstListedMetroYear": 2014
+    },
+    {
+      "settlementId": "un:2525",
+      "city": "Medellín",
+      "country": "CO",
+      "firstListedMetroYear": 1995
+    },
+    {
+      "settlementId": "un:9948",
+      "city": "Changchun",
+      "country": "CN",
+      "firstListedMetroYear": 2017
+    },
+    {
+      "settlementId": "un:11039",
+      "city": "Patna",
+      "country": "IN",
+      "firstListedMetroYear": 2025
+    },
+    {
+      "settlementId": "un:11188",
+      "city": "Nanchang",
+      "country": "CN",
+      "firstListedMetroYear": 2015
+    },
+    {
+      "settlementId": "un:10166",
+      "city": "Nanning",
+      "country": "CN",
+      "firstListedMetroYear": 2016
+    },
+    {
+      "settlementId": "un:8123",
+      "city": "Washington, D.C.",
+      "country": "US",
+      "firstListedMetroYear": 1976
+    },
+    {
+      "settlementId": "un:3878",
+      "city": "Busan",
+      "country": "KR",
+      "firstListedMetroYear": 1985
+    },
+    {
+      "settlementId": "un:9793",
+      "city": "Nagpur",
+      "country": "IN",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:3444",
+      "city": "El Djazaïr (Algiers)",
+      "country": "DZ",
+      "firstListedMetroYear": 2011
+    },
+    {
+      "settlementId": "un:8285",
+      "city": "Fortaleza",
+      "country": "BR",
+      "firstListedMetroYear": 2012
+    },
+    {
+      "settlementId": "un:8296",
+      "city": "Kunming",
+      "country": "CN",
+      "firstListedMetroYear": 2012
+    },
+    {
+      "settlementId": "un:8374",
+      "city": "Salvador",
+      "country": "BR",
+      "firstListedMetroYear": 2014
+    },
+    {
+      "settlementId": "un:833",
+      "city": "Athína (Athens)",
+      "country": "GR",
+      "firstListedMetroYear": 1904
+    },
+    {
+      "settlementId": "un:11956",
+      "city": "Ningbo",
+      "country": "CN",
+      "firstListedMetroYear": 2014
+    },
+    {
+      "settlementId": "un:9058",
+      "city": "Shijiazhuang",
+      "country": "CN",
+      "firstListedMetroYear": 2017
+    },
+    {
+      "settlementId": "un:7289",
+      "city": "Miami",
+      "country": "US",
+      "firstListedMetroYear": 1984
+    },
+    {
+      "settlementId": "un:12022",
+      "city": "Fuzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2016
+    },
+    {
+      "settlementId": "un:3737",
+      "city": "P'yŏngyang (Pyongyang)",
+      "country": "KP",
+      "firstListedMetroYear": 1973
+    },
+    {
+      "settlementId": "un:10452",
+      "city": "Dalian",
+      "country": "CN",
+      "firstListedMetroYear": 2003
+    },
+    {
+      "settlementId": "un:8971",
+      "city": "Agra",
+      "country": "IN",
+      "firstListedMetroYear": 2024
+    },
+    {
+      "settlementId": "un:4726",
+      "city": "Naples",
+      "country": "IT",
+      "firstListedMetroYear": 1993
+    },
+    {
+      "settlementId": "un:9300",
+      "city": "Guiyang",
+      "country": "CN",
+      "firstListedMetroYear": 2017
+    },
+    {
+      "settlementId": "un:3645",
+      "city": "Montreal",
+      "country": "CA",
+      "firstListedMetroYear": 1966
+    },
+    {
+      "settlementId": "un:1069",
+      "city": "Izmir",
+      "country": "TR",
+      "firstListedMetroYear": 2000
+    },
+    {
+      "settlementId": "un:11514",
+      "city": "Changzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:11580",
+      "city": "Wuxi",
+      "country": "CN",
+      "firstListedMetroYear": 2014
+    },
+    {
+      "settlementId": "un:1848",
+      "city": "Milan",
+      "country": "IT",
+      "firstListedMetroYear": 1964
+    },
+    {
+      "settlementId": "un:3791",
+      "city": "Caracas",
+      "country": "VE",
+      "firstListedMetroYear": 1983
+    },
+    {
+      "settlementId": "un:2524",
+      "city": "Quito",
+      "country": "EC",
+      "firstListedMetroYear": 2023
+    },
+    {
+      "settlementId": "un:9213",
+      "city": "Bhopal",
+      "country": "IN",
+      "firstListedMetroYear": 2025
+    },
+    {
+      "settlementId": "un:4156",
+      "city": "Roma (Rome)",
+      "country": "IT",
+      "firstListedMetroYear": 1955
+    },
+    {
+      "settlementId": "un:2965",
+      "city": "Almaty",
+      "country": "KZ",
+      "firstListedMetroYear": 2011
+    },
+    {
+      "settlementId": "un:2915",
+      "city": "Daegu",
+      "country": "KR",
+      "firstListedMetroYear": 1997
+    },
+    {
+      "settlementId": "un:3124",
+      "city": "Bursa",
+      "country": "TR",
+      "firstListedMetroYear": 2002
+    },
+    {
+      "settlementId": "un:4559",
+      "city": "Lanzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:12126",
+      "city": "Taichung",
+      "country": "TW",
+      "firstListedMetroYear": 2021
+    },
+    {
+      "settlementId": "un:8270",
+      "city": "Philadelphia",
+      "country": "US",
+      "firstListedMetroYear": 1907
+    },
+    {
+      "settlementId": "un:884",
+      "city": "Fukuoka",
+      "country": "JP",
+      "firstListedMetroYear": 1981
+    },
+    {
+      "settlementId": "un:8652",
+      "city": "Meerut",
+      "country": "IN",
+      "firstListedMetroYear": 2026
+    },
+    {
+      "settlementId": "un:141",
+      "city": "Ad-Dawhah (Doha)",
+      "country": "QA",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:12135",
+      "city": "Kaohsiung",
+      "country": "TW",
+      "firstListedMetroYear": 2008
+    },
+    {
+      "settlementId": "un:5182",
+      "city": "Palembang",
+      "country": "ID",
+      "firstListedMetroYear": 2018
+    },
+    {
+      "settlementId": "un:1054",
+      "city": "Wien (Vienna)",
+      "country": "AT",
+      "firstListedMetroYear": 1978
+    },
+    {
+      "settlementId": "un:1132",
+      "city": "Maracaibo",
+      "country": "VE",
+      "firstListedMetroYear": 2006
+    },
+    {
+      "settlementId": "un:6045",
+      "city": "Hohhot",
+      "country": "CN",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:2348",
+      "city": "Bakı (Baku)",
+      "country": "AZ",
+      "firstListedMetroYear": 1967
+    },
+    {
+      "settlementId": "un:334",
+      "city": "Sapporo",
+      "country": "JP",
+      "firstListedMetroYear": 1971
+    },
+    {
+      "settlementId": "un:704",
+      "city": "Minsk",
+      "country": "BY",
+      "firstListedMetroYear": 1984
+    },
+    {
+      "settlementId": "un:217",
+      "city": "Lisboa (Lisbon)",
+      "country": "PT",
+      "firstListedMetroYear": 1959
+    },
+    {
+      "settlementId": "un:2329",
+      "city": "București (Bucharest)",
+      "country": "RO",
+      "firstListedMetroYear": 1979
+    },
+    {
+      "settlementId": "un:3660",
+      "city": "Warszawa (Warsaw)",
+      "country": "PL",
+      "firstListedMetroYear": 1995
+    },
+    {
+      "settlementId": "un:5884",
+      "city": "Isfahan",
+      "country": "IR",
+      "firstListedMetroYear": 2015
+    },
+    {
+      "settlementId": "un:5337",
+      "city": "Munich",
+      "country": "DE",
+      "firstListedMetroYear": 1971
+    },
+    {
+      "settlementId": "un:4278",
+      "city": "Hamburg",
+      "country": "DE",
+      "firstListedMetroYear": 1912
+    },
+    {
+      "settlementId": "un:5995",
+      "city": "Porto Alegre",
+      "country": "BR",
+      "firstListedMetroYear": 1985
+    },
+    {
+      "settlementId": "un:9308",
+      "city": "Luoyang",
+      "country": "CN",
+      "firstListedMetroYear": 2021
+    },
+    {
+      "settlementId": "un:341",
+      "city": "Vancouver",
+      "country": "CA",
+      "firstListedMetroYear": 1985
+    },
+    {
+      "settlementId": "un:1513",
+      "city": "Mecca",
+      "country": "SA",
+      "firstListedMetroYear": 2010
+    },
+    {
+      "settlementId": "un:11606",
+      "city": "Nantong",
+      "country": "CN",
+      "firstListedMetroYear": 2022
+    },
+    {
+      "settlementId": "un:8493",
+      "city": "Boston",
+      "country": "US",
+      "firstListedMetroYear": 1901
+    },
+    {
+      "settlementId": "un:11312",
+      "city": "Wuhu",
+      "country": "CN",
+      "firstListedMetroYear": 2021
+    },
+    {
+      "settlementId": "un:942",
+      "city": "Budapest",
+      "country": "HU",
+      "firstListedMetroYear": 1896
+    },
+    {
+      "settlementId": "un:640",
+      "city": "Ciudad de Panamá (Panama City)",
+      "country": "PA",
+      "firstListedMetroYear": 2014
+    },
+    {
+      "settlementId": "un:5833",
+      "city": "Brasília",
+      "country": "BR",
+      "firstListedMetroYear": 2001
+    },
+    {
+      "settlementId": "un:2214",
+      "city": "Daejeon",
+      "country": "KR",
+      "firstListedMetroYear": 2006
+    },
+    {
+      "settlementId": "un:1672",
+      "city": "Stockholm",
+      "country": "SE",
+      "firstListedMetroYear": 1950
+    },
+    {
+      "settlementId": "un:12098",
+      "city": "Taizhou",
+      "country": "CN",
+      "firstListedMetroYear": 2022
+    },
+    {
+      "settlementId": "un:2656",
+      "city": "Gwangju",
+      "country": "KR",
+      "firstListedMetroYear": 2004
+    },
+    {
+      "settlementId": "un:3043",
+      "city": "Valencia",
+      "country": "VE",
+      "firstListedMetroYear": 2006
+    },
+    {
+      "settlementId": "un:1157",
+      "city": "Bruxelles (Brussels)",
+      "country": "BE",
+      "firstListedMetroYear": 1976
+    },
+    {
+      "settlementId": "un:10490",
+      "city": "Xuzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2019
+    },
+    {
+      "settlementId": "un:7486",
+      "city": "Novosibirsk",
+      "country": "RU",
+      "firstListedMetroYear": 1986
+    },
+    {
+      "settlementId": "un:1412",
+      "city": "Tabriz",
+      "country": "IR",
+      "firstListedMetroYear": 2015
+    },
+    {
+      "settlementId": "un:3991",
+      "city": "Kharkiv",
+      "country": "UA",
+      "firstListedMetroYear": 1975
+    },
+    {
+      "settlementId": "un:5593",
+      "city": "Sendai",
+      "country": "JP",
+      "firstListedMetroYear": 1987
+    },
+    {
+      "settlementId": "un:1754",
+      "city": "Amsterdam",
+      "country": "NL",
+      "firstListedMetroYear": 1977
+    },
+    {
+      "settlementId": "un:680",
+      "city": "København (Copenhagen)",
+      "country": "DK",
+      "firstListedMetroYear": 2002
+    },
+    {
+      "settlementId": "un:4068",
+      "city": "Lyon",
+      "country": "FR",
+      "firstListedMetroYear": 1978
+    },
+    {
+      "settlementId": "un:4622",
+      "city": "Nizhny Novgorod",
+      "country": "RU",
+      "firstListedMetroYear": 1985
+    },
+    {
+      "settlementId": "un:3037",
+      "city": "Hiroshima",
+      "country": "JP",
+      "firstListedMetroYear": 1994
+    },
+    {
+      "settlementId": "un:61",
+      "city": "Turin",
+      "country": "IT",
+      "firstListedMetroYear": 2006
+    },
+    {
+      "settlementId": "un:7152",
+      "city": "Yekaterinburg",
+      "country": "RU",
+      "firstListedMetroYear": 1991
+    },
+    {
+      "settlementId": "un:8172",
+      "city": "Baltimore",
+      "country": "US",
+      "firstListedMetroYear": 1983
+    },
+    {
+      "settlementId": "un:5923",
+      "city": "Kazan",
+      "country": "RU",
+      "firstListedMetroYear": 2005
+    },
+    {
+      "settlementId": "un:451",
+      "city": "Yerevan",
+      "country": "AM",
+      "firstListedMetroYear": 1981
+    },
+    {
+      "settlementId": "un:100",
+      "city": "Sofia",
+      "country": "BG",
+      "firstListedMetroYear": 1998
+    },
+    {
+      "settlementId": "un:1705",
+      "city": "Astana",
+      "country": "KZ",
+      "firstListedMetroYear": 2026
+    },
+    {
+      "settlementId": "un:387",
+      "city": "Rotterdam",
+      "country": "NL",
+      "firstListedMetroYear": 1968
+    },
+    {
+      "settlementId": "un:11782",
+      "city": "Jinhua",
+      "country": "CN",
+      "firstListedMetroYear": 2022
+    },
+    {
+      "settlementId": "un:797",
+      "city": "Glasgow",
+      "country": "GB",
+      "firstListedMetroYear": 1896
+    },
+    {
+      "settlementId": "un:6468",
+      "city": "Samara",
+      "country": "RU",
+      "firstListedMetroYear": 1987
+    },
+    {
+      "settlementId": "un:6300",
+      "city": "Shiraz",
+      "country": "IR",
+      "firstListedMetroYear": 2014
+    },
+    {
+      "settlementId": "un:450",
+      "city": "Tbilisi",
+      "country": "GE",
+      "firstListedMetroYear": 1966
+    },
+    {
+      "settlementId": "un:3549",
+      "city": "Lille",
+      "country": "FR",
+      "firstListedMetroYear": 1983
+    },
+    {
+      "settlementId": "un:4276",
+      "city": "Marseille",
+      "country": "FR",
+      "firstListedMetroYear": 1977
+    },
+    {
+      "settlementId": "un:931",
+      "city": "Oslo",
+      "country": "NO",
+      "firstListedMetroYear": 1966
+    },
+    {
+      "settlementId": "un:3763",
+      "city": "Dnipro",
+      "country": "UA",
+      "firstListedMetroYear": 1995
+    },
+    {
+      "settlementId": "un:10590",
+      "city": "Suzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2012
+    },
+    {
+      "settlementId": "un:567",
+      "city": "Thessaloniki",
+      "country": "GR",
+      "firstListedMetroYear": 2024
+    },
+    {
+      "settlementId": "un:4021",
+      "city": "Bilbao",
+      "country": "ES",
+      "firstListedMetroYear": 1995
+    },
+    {
+      "settlementId": "un:5071",
+      "city": "Nuremberg",
+      "country": "DE",
+      "firstListedMetroYear": 1972
+    },
+    {
+      "settlementId": "un:2391",
+      "city": "Toulouse",
+      "country": "FR",
+      "firstListedMetroYear": 1993
+    },
+    {
+      "settlementId": "un:5750",
+      "city": "Adana",
+      "country": "TR",
+      "firstListedMetroYear": 2009
+    },
+    {
+      "settlementId": "un:1",
+      "city": "Honolulu",
+      "country": "US",
+      "firstListedMetroYear": 2023
+    },
+    {
+      "settlementId": "un:1162",
+      "city": "Genoa",
+      "country": "IT",
+      "firstListedMetroYear": 1990
+    },
+    {
+      "settlementId": "un:7328",
+      "city": "Atlanta",
+      "country": "US",
+      "firstListedMetroYear": 1979
+    },
+    {
+      "settlementId": "un:5072",
+      "city": "Catania",
+      "country": "IT",
+      "firstListedMetroYear": 1999
+    },
+    {
+      "settlementId": "un:11424",
+      "city": "Taizhou",
+      "country": "CN",
+      "firstListedMetroYear": 2022
+    }
+  ]
+}

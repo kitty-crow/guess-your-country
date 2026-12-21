@@ -1,3 +1,4 @@
+import { loadCorpus } from './corpus.ts';
 import type { Place } from './engine.ts';
 import { readJson, hasFields, type Json } from './json.ts';
 
@@ -27,7 +28,8 @@ function toPlace(row: Json): Place[] {
     const name = row.name ?? null;
     const capital = row.capital ?? '';
     if (typeof iso2 !== 'string' || typeof name !== 'string' || typeof capital !== 'string') return [];
-    return [{ iso2, name, capital }];
+    const region = row.subregion ?? '';
+    return [{ iso2, name, capital, region: typeof region === 'string' ? region : '' }];
 }
 function toState(row: Json): IState[] {
     if (!hasFields(row)) return [];
@@ -46,6 +48,7 @@ function toCity(row: Json): ICity[] {
 }
 
 export async function getCountries(): Promise<Place[]> {
+    await loadCorpus().catch(() => console.warn('Using bundled settlement evidence'));
     return (await loadRows('countries.json')).flatMap(toPlace);
 }
 export async function getStatesOfCountry(code: string): Promise<IState[]> {

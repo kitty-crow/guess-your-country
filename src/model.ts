@@ -1,5 +1,9 @@
 import { env, pipeline } from '@huggingface/transformers';
+import { eligibleWording, fallbackWording, wordingPrompt } from './questionWording.ts';
 import type { Question } from './questions.ts';
+import { interpretEvidence, type AnswerSource, type HypothesisEvidence } from './evidence.ts';
+
+export type { AnswerSource, HypothesisEvidence } from './evidence.ts';
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
@@ -10,13 +14,16 @@ if (wasm !== null) {
 }
 
 type Status = { type: 'progress'; label: string; percent: number | null };
-type Result = { type: 'result'; value: number } | { type: 'error'; message: string };
+type Result = { type: 'question'; prompt: string; generated: boolean } | { type: 'result'; evidence: HypothesisEvidence } | { type: 'error'; message: string };
 export type ModelEvent = Status | Result;
-export interface ModelRequest { question: Question; answer: string }
+export type ModelRequest = { kind: 'answer'; question: Question; answer: string; source: AnswerSource } | { kind: 'question'; question: Question; forbidden: readonly string[] };
+type AnswerRequest = Extract<ModelRequest, { kind: 'answer' }>;
+type QuestionRequest = Extract<ModelRequest, { kind: 'question' }>;
 
 const send = (event: ModelEvent): void => self.postMessage(event);
 const prepare = () => pipeline('zero-shot-classification', 'Xenova/mobilebert-uncased-mnli', {
     dtype: 'q8',
+    revision: '8b0ea66ab7b190bba77418ba03b67d69cfc9a1ee',
     device: 'wasm',
     progress_callback: entry => {
         if (entry.status !== 'progress') return;
@@ -25,32 +32,73 @@ const prepare = () => pipeline('zero-shot-classification', 'Xenova/mobilebert-un
 });
 let classifier: ReturnType<typeof prepare> | null = null;
 
-async function analyse(request: ModelRequest): Promise<void> {
-    const direct = request.answer.trim().toLowerCase().replace(/[.!?]+$/, '');
-    if (direct === 'yes' || direct === 'no' || direct === 'not sure') {
-        send({ type: 'result', value: direct === 'yes' ? 1 : direct === 'no' ? 0 : .5 });
-        return;
-    }
+function premise(request: AnswerRequest): string {
+    const { question, answer } = request;
+    const direct = answer.trim().toLowerCase().replace(/[.!?]+$/, '');
+    const response = direct === 'yes' ? question.yes : direct === 'no' ? question.no : answer;
+    return 'Where I grew up: ' + question.prompt + ' My answer: ' + response;
+}
+
+async function analyse(request: AnswerRequest): Promise<void> {
     send({ type: 'progress', label: 'Loading MobileBERT', percent: null });
     classifier ??= prepare();
     const classify = await classifier;
-    send({ type: 'progress', label: 'Interpreting answer', percent: null });
+    send({ type: 'progress', label: 'Testing both hypotheses', percent: null });
     const labels = [request.question.yes, request.question.no];
-    const result = await classify(request.answer, labels, { hypothesis_template: '{}.', multi_label: true });
+    const result = await classify(premise(request), labels, { hypothesis_template: '{}.', multi_label: true });
     const first = Array.isArray(result) ? (result[0] ?? null) : result;
-    if (first === null) {
-        send({ type: 'result', value: .5 });
-        return;
+    if (first === null) throw new Error('The model returned no hypothesis scores.');
+    const yes = first.scores[first.labels.indexOf(request.question.yes)] ?? 0;
+    const no = first.scores[first.labels.indexOf(request.question.no)] ?? 0;
+    send({ type: 'result', evidence: interpretEvidence(yes, no, request.source) });
+}
+
+const prepareGenerator = () => pipeline('text2text-generation', 'Xenova/flan-t5-small', {
+    dtype: 'q8',
+    device: 'wasm',
+    progress_callback: entry => {
+        if (entry.status === 'progress') send({ type: 'progress', label: 'Downloading question model: ' + entry.file, percent: entry.progress });
     }
-    const label = first.labels[0] ?? '';
-    const confidence = first.scores[0] ?? 0;
-    const alternate = first.scores[1] ?? 0;
-    const value = confidence < .65 || confidence - alternate < .2 ? .5 : label === request.question.yes ? 1 : label === request.question.no ? 0 : .5;
-    send({ type: 'result', value });
+});
+let generator: ReturnType<typeof prepareGenerator> | null = null;
+
+async function entails(premiseText: string, hypothesisText: string): Promise<boolean> {
+    classifier ??= prepare();
+    const classify = await classifier;
+    const output = await classify(premiseText, [hypothesisText], { hypothesis_template: '{}', multi_label: true });
+    const row = Array.isArray(output) ? (output[0] ?? null) : output;
+    return row !== null && (row.scores[0] ?? 0) >= .6;
+}
+
+async function validQuestion(request: QuestionRequest, candidate: string): Promise<boolean> {
+    if (!eligibleWording(candidate, request.forbidden) || candidate === request.question.prompt) return false;
+    send({ type: 'progress', label: 'Checking question meaning', percent: null });
+    return await entails(request.question.prompt, candidate) && await entails(candidate, request.question.prompt);
+}
+
+async function generateQuestion(request: QuestionRequest): Promise<void> {
+    send({ type: 'progress', label: 'Preparing question model', percent: null });
+    generator ??= prepareGenerator();
+    const generate = await generator;
+    send({ type: 'progress', label: 'Writing the next question', percent: null });
+    const output = await generate(wordingPrompt(request.question), { do_sample: true, temperature: .85, top_k: 40, max_new_tokens: 55 });
+    const first = output[0] ?? null;
+    const row = Array.isArray(first) ? (first[0] ?? null) : first;
+    const candidate = row === null ? '' : row.generated_text.trim();
+    const generated = await validQuestion(request, candidate);
+    send({ type: 'question', prompt: generated ? candidate : fallbackWording(request.question), generated });
 }
 
 self.addEventListener('message', (event: MessageEvent<ModelRequest>) => {
-    analyse(event.data).catch((error: Error) => {
+    const request = event.data;
+    if (request.kind === 'question') {
+        generateQuestion(request).catch(() => {
+            generator = null;
+            send({ type: 'question', prompt: fallbackWording(request.question), generated: false });
+        });
+        return;
+    }
+    analyse(request).catch((error: Error) => {
         classifier = null;
         send({ type: 'error', message: error.message });
     });

@@ -1,5 +1,25 @@
 # engine
 
-rankCountries normalises weighted answers over the complete country index. nextQuestion selects an unused question with highest weighted variance; canGuess checks a conservative stopping condition. guessCity uses known trait evidence or a capital baseline.
+`Place` holds the ISO code, name, capital and geographical subregion.
+`Answer` records the question ID and model-derived evidence (0–1). A value
+of 0.5 leaves the distribution unchanged.
 
-`Place` contains the ISO code, name and capital. `Answer` pairs a question ID with a value of zero, one half or one. `Rank` pairs a Place with its normalised score. `rankScore` reads a ranked score or zero when the requested rank is missing.
+- `Hypothesis` pairs a place with a settlement or a country-only candidate and prior weight.
+- `HypothesisRank` contains a hypothesis and normalised score.
+- `hypotheses(places)` builds the candidate set with equal country priors.
+- `branchProbability(hypothesis, questionId)` maps the available trait to a likelihood between 0.21 and 0.79.
+- `rankHypotheses(places, answers)` applies each answer's soft likelihood to the candidates.
+- `Rank` holds a place and its score; `rankCountries` sums the joint distribution by country.
+- `BinarySplit` contains the question, branch masses, conditional distributions and expected information gain.
+- `splitHypotheses(rows, question)` calculates a yes/no decision node.
+- `nextSplit(ranks, answers)` selects the unused trait with greatest information gain; `nextQuestion` returns its question.
+- `rankScore` reads a ranked score, returning zero for an absent rank.
+- `CityRank` contains a settlement and conditional score; `rankCities` ranks settlements within a country.
+- `guessCity` returns a sufficiently separated settlement or 'Not enough evidence'.
+- `canGuess` checks the early stopping thresholds for country and city.
+- `EvidenceTrace` contains supported and weakened countries and supported subregions; `traceEvidence` calculates these from the likelihood change caused by one answer.
+
+National traits serve as a fallback for missing local traits. A missing
+national trait yields equal branch likelihoods.
+
+The initial likelihood incorporates source-derived traits and a smoothed feedback aggregate when available.
