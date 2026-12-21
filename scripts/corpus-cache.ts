@@ -16,6 +16,7 @@ export interface CacheEntry {
 }
 export type Manifest = Record<string, CacheEntry>;
 const manifestPath = '.cache/wikipedia-corpus/manifest.json';
+const seedPath = 'src/data/wikipedia-cache.json';
 const parse: (text: string) => Json = JSON.parse;
 
 export function sha(value: string): string {
@@ -69,7 +70,7 @@ function decodeEntry(value: Json, id: string): CacheEntry | null {
 }
 
 export async function readManifest(): Promise<Manifest> {
-    const body = await readFile(manifestPath, 'utf8').catch(() => '');
+    const body = await readFile(manifestPath, 'utf8').catch(() => readFile(seedPath, 'utf8').catch(() => ''));
     if (!body) return {};
     const data = parse(body);
     if (!hasFields(data) || (data.schema ?? null) !== 1) throw new Error('Unsupported corpus cache manifest');
@@ -84,6 +85,12 @@ export async function readManifest(): Promise<Manifest> {
 export async function saveManifest(manifest: Manifest): Promise<boolean> {
     const entries = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
     return writeChanged(manifestPath, JSON.stringify({ schema: 1, entries }, null, 2) + '\n');
+}
+
+export async function saveSnapshot(): Promise<boolean> {
+    const entries = await readManifest();
+    const lines = Object.entries(entries).sort(([a], [b]) => a.localeCompare(b)).map(([id, entry]) => JSON.stringify(id) + ':' + JSON.stringify(entry));
+    return writeChanged(seedPath, '{"schema":1,"entries":{\n' + lines.join(',\n') + '\n}}\n');
 }
 
 export function cachedRevision(entry: CacheEntry | null, title: string, country: string, revision: number, extractorSha: string): boolean {

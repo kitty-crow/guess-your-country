@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { cachedContent, cachedRevision, readManifest, saveManifest, sha, type CacheEntry, type Manifest } from './corpus-cache.ts';
 import { env, pipeline } from '@huggingface/transformers';
@@ -15,6 +17,29 @@ const topics: readonly Topic[] = [
 ];
 
 const modelRevision = '8b0ea66ab7b190bba77418ba03b67d69cfc9a1ee';
+const modelHashes: Readonly<Record<string, string>> = {
+    'config.json': '93b1698798a8ff921b49c40d3afa7584342b94b06fde7851d342134eadaf61c7',
+    'tokenizer.json': 'd241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66',
+    'tokenizer_config.json': 'cbba05b96360d6653cf739f5cd890b10a46cc7ea77a5301abb8273ca1859f3d8',
+    'onnx/model_quantized.onnx': '1dc36bc1f41b1d1da9e8f28f69f8dc6fa316410b2cde057756ddfb7083a48021'
+};
+
+async function verifyLocalModel(path: string): Promise<void> {
+    for (const [file, expected] of Object.entries(modelHashes)) {
+        const bytes = await readFile(join(path, 'Xenova/mobilebert-uncased-mnli', file));
+        if (createHash('sha256').update(bytes).digest('hex') !== expected) throw new Error('Local MobileBERT hash mismatch: ' + file);
+    }
+}
+
+async function prepareVerified(path: string): Promise<Classifier> {
+    if (path) {
+        await verifyLocalModel(path);
+        env.localModelPath = path;
+        env.allowRemoteModels = false;
+    }
+    return prepare();
+}
+
 const prepare = () => pipeline('zero-shot-classification', 'Xenova/mobilebert-uncased-mnli', { dtype: 'q8', device: 'cpu', revision: modelRevision });
 type Classifier = Awaited<ReturnType<typeof prepare>>;
 
@@ -169,15 +194,23 @@ async function refreshTarget(manifest: Manifest, target: ArticleTarget, revision
     return previous !== null && previous.contentSha === next.contentSha && previous.extractorSha === next.extractorSha ? 'content unchanged' : 'distilled';
 }
 
+async function extractorFingerprint(): Promise<string> {
+    return sha(await readFile(new URL(import.meta.url), 'utf8') + modelRevision + 'transformers-3.8.1');
+}
+
+export async function cachedWikipediaEvidence(): Promise<CorpusTrait[]> {
+    const extractorSha = await extractorFingerprint();
+    return Object.values(await readManifest()).flatMap(entry => entry.extractorSha === extractorSha ? entry.traits : []);
+}
+
 export async function distilWikipedia(targets: readonly ArticleTarget[]): Promise<CorpusTrait[]> {
     env.cacheDir = '.cache/wikipedia-model';
     const modelPath = process.env.WIKIPEDIA_MODEL_PATH ?? '';
-    if (modelPath) { env.localModelPath = modelPath; env.allowRemoteModels = false; }
-    const extractorSha = sha(await readFile(new URL(import.meta.url), 'utf8') + modelRevision + 'transformers-3.8.1' + modelPath);
+    const extractorSha = await extractorFingerprint();
     const manifest = await readManifest();
     const revisions = await revisionsFor(targets);
     let pending: Promise<Classifier> | null = null;
-    const classifier = () => { pending ??= prepare(); return pending; };
+    const classifier = () => { pending ??= prepareVerified(modelPath); return pending; };
     let completed = 0;
     try {
         for (const target of targets) {

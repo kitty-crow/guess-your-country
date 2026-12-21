@@ -24,7 +24,7 @@ FLAN-T5 Small samples a question about the selected trait. The worker checks the
 
 ## Settlement evidence
 
-The build writes a local XML evidence corpus with cited Wikipedia revisions and an SHA-256 manifest. A pinned metro catalogue supplies dated facts; deployment refreshes use MobileBERT NLP on changed articles. The persistent cache skips unchanged data. See [corpus and feedback](docs/settlement-corpus.md).
+The build writes a local XML evidence corpus with cited Wikipedia revisions and an SHA-256 manifest. A pinned metro catalogue supplies dated facts; deployment refreshes use MobileBERT NLP on changed articles. A committed distilled baseline supports offline builds; the persistent cache skips unchanged data. See [corpus and feedback](docs/settlement-corpus.md).
 
 ## Deployment
 

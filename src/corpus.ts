@@ -47,11 +47,15 @@ export function parseCorpus(xml: string): CorpusTrait[] {
     });
 }
 
+export function setCorpusEvidence(traits: readonly CorpusTrait[]): void {
+    active = [...traits];
+}
+
 export async function loadCorpus(): Promise<void> {
     const response = await fetch(new URL('./settlement-corpus.xml', import.meta.url), { signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error('Settlement evidence unavailable');
     const parsed = parseCorpus(await response.text());
-    if (parsed.length > 0) active = parsed;
+    if (parsed.length > 0) setCorpusEvidence(parsed);
 }
 
 export function corpusTraits(settlementId: string): Readonly<Record<string, number>> {

@@ -23,6 +23,7 @@ type QuestionRequest = Extract<ModelRequest, { kind: 'question' }>;
 const send = (event: ModelEvent): void => self.postMessage(event);
 const prepare = () => pipeline('zero-shot-classification', 'Xenova/mobilebert-uncased-mnli', {
     dtype: 'q8',
+    revision: '8b0ea66ab7b190bba77418ba03b67d69cfc9a1ee',
     device: 'wasm',
     progress_callback: entry => {
         if (entry.status !== 'progress') return;

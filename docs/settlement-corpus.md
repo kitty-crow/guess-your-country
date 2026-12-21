@@ -17,9 +17,12 @@ bun run bundle
 bun scripts/build-corpus.ts --refresh 100
 bun scripts/build-corpus.ts --refresh 300
 bun scripts/build-corpus.ts --refresh 500
+bun scripts/build-corpus.ts --snapshot
 ```
 
-The cache under `.cache/wikipedia-corpus` stores revision, article content SHA-256, extractor SHA-256 and evidence SHA-256 by UN settlement ID. Revision checks are batched; unchanged revisions bypass the download and inference. Changed revisions with identical text reuse the inference result. The extractor hash covers code, pinned MobileBERT revision and Transformers version. XML is written only when its hash differs or the artefact is absent. Refreshes checkpoint every twenty settlements and on exit. Actions restores and saves the manifest and model files across deployments, including when refresh fails. The browser reads the XML from Pages rather than querying Wikipedia.
+The cache under `.cache/wikipedia-corpus` stores revision, article content SHA-256, extractor SHA-256 and evidence SHA-256 by UN settlement ID. Revision checks are batched; unchanged revisions bypass the download and inference. Changed revisions with identical text reuse the inference result. The extractor hash covers code (with LF checkouts), pinned MobileBERT revision and Transformers version, independent of machine-specific paths. An optional local model override is verified against the pinned file hashes before inference. The explicit snapshot command records the validated checkpoint for source control. The committed baseline at `src/data/wikipedia-cache.json` is used by offline builds and on a runner with no restored cache. XML is written only when its hash differs or the artefact is absent. Refreshes checkpoint every twenty settlements and on exit. Actions restores and saves the manifest and model files across deployments, including when refresh fails. The browser reads the XML from Pages rather than querying Wikipedia.
+
+The initial 500-settlement snapshot contains 491 revision records and 276 NLP-derived traits for 209 distinct settlements. With 101 dated metro traits, the generated XML contains 377 parameters. Missing articles, rejected matches and articles with no decisive statements remain neutral.
 
 Wikipedia article text is processed at build time and is not published. Source URLs identify the contributors and revision for each distilled fact; consult the linked pages under CC BY-SA 4.0. Citizen experiences require validation separately from reference facts.
 

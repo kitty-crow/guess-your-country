@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { corpusTraits, corpusXml, metroEvidence } from '../src/corpus.ts';
+import { corpusTraits, corpusXml, metroEvidence, setCorpusEvidence } from '../src/corpus.ts';
 import { cachedContent, cachedRevision, sha, writeChanged, type CacheEntry } from '../scripts/corpus-cache.ts';
 import { learnedTrait, learnFeedback } from '../src/learning.ts';
 
@@ -44,4 +44,12 @@ test('consented corrections accumulate only decisive answers with minimum group 
     expect(country.snow ?? null).toBeNull();
     expect(learnedTrait(.5, water)).toBeLessThan(.5);
     expect(Object.keys(output.settlements)).toContain('un:6030');
+});
+
+test('the same source-derived evidence can be installed in the browser and evaluation', () => {
+    const baseline = metroEvidence();
+    try {
+        setCorpusEvidence([...baseline, { settlementId: 'un:6030', questionId: 'snow', value: -.2, source: 'https://en.wikipedia.org/w/index.php?oldid=123', year: 2025 }]);
+        expect(corpusTraits('un:6030').snow ?? null).toBe(-.2);
+    } finally { setCorpusEvidence(baseline); }
 });

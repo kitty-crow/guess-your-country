@@ -4,6 +4,7 @@
 extractor SHA, evidence SHA and extracted traits. `Manifest` indexes
 entries by settlement ID. `sha` computes SHA-256; `writeChanged` writes
 atomically only when bytes differ. `readManifest` verifies cached
-evidence hashes; `saveManifest` serialises entries in stable order.
+evidence hashes and falls back to the committed baseline when the local manifest is absent; `saveManifest` serialises entries in stable order.
+`saveSnapshot` writes the validated baseline in stable order.
 `cachedRevision` tests the revision and extractor identity;
 `cachedContent` tests whether a changed revision has unchanged text.

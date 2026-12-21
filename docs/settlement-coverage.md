@@ -72,13 +72,13 @@ Each JSON array member has the following fields:
 }
 ```
 
-Answers must be the actual
-model-derived evidence scores from a played session, in order. Use agreed settlement
-labels or aliases, including people outside the catalogue, and do not drop
-hard cases or shorten labels to the predicted city. The evaluator reports
-weighted country top-1, country top-3, exact joint country/city top-1 and
-country abstention. Abstentions count as incorrect for top-1 metrics.
-A Wilson interval using effective sample size is a rough diagnostic;
+Store the model-derived evidence scores in session order and retain the
+participant’s original settlement label. The accuracy denominator includes
+all sessions, including abstentions and origins outside the catalogue.
+The evaluator reports weighted country top-1, country top-3, exact joint
+country/city top-1 and country abstention.
+The evaluator loads the same dated metro and validated Wikipedia corpus as
+an offline Pages build. A Wilson interval using effective sample size is a rough diagnostic;
 a clustered/stratified sample requires a design-aware interval too.
 
 ```sh

@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { metroEvidence, setCorpusEvidence } from '../src/corpus.ts';
+import { cachedWikipediaEvidence } from './wikipedia-nlp.ts';
 import { evaluate, type EvaluationCase } from '../src/evaluation.ts';
 import { questions, limit } from '../src/questions.ts';
 import { hasFields, type Json } from '../src/json.ts';
@@ -45,9 +47,11 @@ if (!Array.isArray(raw) || !Array.isArray(countries)) throw new Error('Expected 
 const places = countries.map(parsePlace);
 const cases = raw.map(parseRecord);
 if (cases.some(record => !places.some(place => place.iso2 === record.country))) throw new Error('Unknown country label');
+const corpus = [...metroEvidence(), ...await cachedWikipediaEvidence()];
+setCorpusEvidence(corpus);
 const result = evaluate(places, cases);
 const phase = settlementCoverage.at(-1) ?? null;
 const coverage = phase === null ? 0 : phase.worldShare;
 const ready = coverage >= .30 && result.effectiveN >= 300 && result.countryAndCityLower95 >= .30;
-console.log(JSON.stringify({ ...result, catalogueWorldShare: coverage, releaseReady: ready }, null, 2));
+console.log(JSON.stringify({ ...result, catalogueWorldShare: coverage, corpusTraits: corpus.length, releaseReady: ready }, null, 2));
 if (process.argv.includes('--release') && !ready) process.exitCode = 1;

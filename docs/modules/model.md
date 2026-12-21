@@ -1,7 +1,7 @@
 # model
 
 The dedicated worker loads quantised MobileBERT MNLI and FLAN-T5 Small.
-MobileBERT checks both hypotheses for every response. FLAN-T5 samples
+MobileBERT checks both hypotheses for every response, using the same pinned model revision as corpus distillation. FLAN-T5 samples
 wording for the selected trait; MobileBERT tests bidirectional entailment.
 
 `ModelRequest` distinguishes answer analysis from question generation.
