@@ -48,7 +48,7 @@ export default definePages({
         dark: "#11131a"
       }
     },
-    kofi: { user: "kittycrow", header: "[data-pages-header]", footer: "[data-pages-footer-links]", footerText: "Buy me a coffee", desktopText: "Ko-fi" },
+    kofi: { user: "kittycrow", header: "[data-pages-header]", footer: "[data-pages-footer-links]", footerText: "Buy me a coffee?", desktopText: "Buy me a coffee?" },
     version: {
       file: "version.json"
     },
