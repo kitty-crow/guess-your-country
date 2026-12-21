@@ -9,7 +9,7 @@ git clone --recurse-submodules https://github.com/kitty-crow/guess-your-country.
 cd guess-your-country
 bun install
 bun run typecheck
-bun test
+bun run test
 bun run build
 bun vendor/pages/src/serve.ts site
 ```
