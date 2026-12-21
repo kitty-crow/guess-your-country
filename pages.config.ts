@@ -14,6 +14,8 @@ export default definePages({
   copy: [
     { from: "version.json", to: "version.json" },
     { from: "dist", to: "dist" },
+    { from: "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs", to: "dist/onnx/ort-wasm-simd-threaded.jsep.mjs" },
+    { from: "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm", to: "dist/onnx/ort-wasm-simd-threaded.jsep.wasm" },
     { from: "styles", to: "styles" },
     { from: "feedback.json", to: "feedback.json" },
     { from: "vendor/countrystatecity/src/countries-browser/data", to: "geography" },

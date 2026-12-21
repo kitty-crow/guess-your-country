@@ -1,11 +1,15 @@
 :root {
     --game-accent: #176d68;
+    --pages-accent: #176d68;
+    --pages-accent-soft: #dcecea;
     --game-line: #b8c6c6;
     --game-muted: #536668;
     --game-surface: #fff;
 }
-[data-theme="dark"] {
+:root[data-theme="dark"] {
     --game-accent: #80d3c9;
+    --pages-accent: #80d3c9;
+    --pages-accent-soft: #263e3b;
     --game-line: #435654;
     --game-muted: #a8c0bd;
     --game-surface: #191e23;
@@ -27,7 +31,20 @@
     margin: 1.5rem 0 1rem;
 }
 #game p { line-height: 1.6; }
-#game progress { width: 100%; height: .45rem; accent-color: var(--game-accent); }
+#game progress {
+    width: 100%;
+    height: .85rem;
+    accent-color: var(--game-accent);
+}
+#game progress:not(:indeterminate) {
+    appearance: none;
+    border: 0;
+    background: var(--pages-surface-2);
+    height: .5rem;
+}
+#game progress:not(:indeterminate)::-webkit-progress-bar { background: var(--pages-surface-2); }
+#game progress:not(:indeterminate)::-webkit-progress-value { background: var(--game-accent); }
+#game progress:not(:indeterminate)::-moz-progress-bar { background: var(--game-accent); }
 .progress-label { font-size: .875rem; color: var(--game-muted); display: flex; justify-content: space-between; }
 .answer-list { display: grid; gap: .5rem; margin: 1.5rem 0; }
 .answer-list button, .secondary {
@@ -61,6 +78,15 @@ legend { font: 500 1.25rem Georgia, serif; margin-bottom: .5rem; }
 .error { color: #bd3429; }
 [data-theme="dark"] .error { color: #ffaba1; }
 @media(max-width: 540px) {
+    .pages-header__inner {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        gap: .25rem .75rem;
+        padding: .5rem 0;
+    }
+    .pages-brand { grid-column: 1; grid-row: 1; }
+    .pages-theme { grid-column: 2; grid-row: 1; }
+    .pages-nav { grid-column: 1 / -1; grid-row: 2; }
     .play, .prose { margin: 1.5rem auto; padding: 0 .5rem; }
     .play h1 { margin-bottom: 1.5rem; }
     .actions > button { flex: 1; text-align: center; }

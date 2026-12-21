@@ -18,7 +18,7 @@ export const questions: readonly Question[] = [
     { id: 'cash', prompt: 'Did most people pay in cash, even in large shops?', yes: 'Cash dominated everyday purchases', no: 'Card payments were common' },
     { id: 'schoolclean', prompt: 'Did pupils usually help clean their own classrooms?', yes: 'Pupils cleaned classrooms', no: 'Employed cleaners handled cleaning' },
     { id: 'solo', prompt: 'Could children of ten or eleven go to school or shops alone?', yes: 'Children often travelled independently', no: 'Children were generally accompanied' },
-    { id: 'storage', prompt: 'Were home water storage tanks commonplace?', yes: 'Water tanks were ordinary', no: 'Water tanks were unusual' },
+    { id: 'storage', prompt: 'Were home water storage tanks commonplace?', yes: 'Most homes had a water storage tank', no: 'Most homes did not have a water storage tank' },
     { id: 'train', prompt: 'Were passenger trains practical for journeys between towns?', yes: 'Intercity trains were widely used', no: 'Coaches and cars were more practical' },
     { id: 'quake', prompt: 'Did you experience noticeable earthquakes while growing up?', yes: 'Noticeable earthquakes occurred', no: 'Earthquakes were very rare' },
     { id: 'family', prompt: 'Did young adults often live with parents until marriage?', yes: 'Adults often stayed with parents until marriage', no: 'Adults tended to move out before marriage' },

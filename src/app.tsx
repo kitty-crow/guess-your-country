@@ -10,7 +10,7 @@ const root = document.getElementById('game');
 if (!root) throw new Error('Game container missing.');
 const container: HTMLElement = root;
 const base = new URL('../', import.meta.url);
-const worker = new Worker(new URL('./model.ts', import.meta.url), { type: 'module' });
+let worker = createWorker();
 
 let places: Place[] = [];
 let answers: Answer[] = [];
@@ -33,7 +33,14 @@ function click(id: string, handler: () => void): void {
 }
 
 function progress(label: string, percent: number | null): void {
-    mount(<div role="status"><p>{label}</p><progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>);
+    mount(<><div role="status"><p>{label}</p><progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>{busy && <div className="actions"><button id="cancel" className="secondary">Cancel</button></div>}</>);
+    if (busy) click('cancel', cancelModel);
+}
+function cancelModel(): void {
+    worker.terminate();
+    worker = createWorker();
+    busy = false;
+    if (current) question(current);
 }
 function fail(message: string, retry: () => void): void {
     mount(<><p role="alert" className="error">{message}</p><button id="retry" className="primary">Try again</button></>);
@@ -120,14 +127,25 @@ function interpret(q: Question): void {
     worker.postMessage({ question: q, answer: input });
 }
 
-worker.addEventListener('message', (event: MessageEvent<ModelEvent>) => {
+function createWorker(): Worker {
+    const active = new Worker(new URL('./model.ts', import.meta.url), { type: 'module' });
+    active.addEventListener('message', handleModelEvent);
+    active.addEventListener('error', retryAnswer);
+    return active;
+}
+
+function handleModelEvent(event: MessageEvent<ModelEvent>): void {
     if (!busy) return;
     const message = event.data;
     if (message.type === 'progress') progress(message.label, message.percent);
     if (message.type === 'result') confirmAnswer(message.value);
-    if (message.type === 'error') retryAnswer();
-});
-worker.addEventListener('error', retryAnswer);
+    if (message.type === 'error') logModelError(message.message);
+}
+
+function logModelError(message: string): void {
+    console.warn('MobileBERT:', message);
+    retryAnswer();
+}
 
 function retryAnswer(): void {
     busy = false;
