@@ -61,13 +61,12 @@ jobs:
           restore-keys: code-guards-${{ runner.os }}-
       - run: bun install
         working-directory: vendor/code-guards
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python -m pip install -r .github/requirements-code-guards.txt
+      - name: Verify local Python 3.12 for native Code Guards
+        run: |
+          py -3.12 --version || exit /b 1
+          py -3.12 -c "import os, sys; assert sys.version_info[:2] == (3, 12); open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8').write('CODE_GUARDS_WEBGPU_PYTHON=' + sys.executable + '\n')" || exit /b 1
+      - run: py -3.12 -m pip install -r .github/requirements-code-guards.txt
       - run: bun run guards
-        env:
-          CODE_GUARDS_WEBGPU_PYTHON: python
       - uses: actions/configure-pages@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v4
