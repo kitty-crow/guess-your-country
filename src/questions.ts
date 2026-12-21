@@ -29,6 +29,8 @@ export const questions: readonly Question[] = [
     { id: 'metro', prompt: 'Did you regularly use an underground or urban train to get around?', yes: 'Urban rail was practical', no: 'Urban rail was not a practical choice' },
     { id: 'snow', prompt: 'Was snow settling on the streets a regular winter occurrence?', yes: 'Settled snow was normal in winter', no: 'Settled snow was uncommon' },
     { id: 'cover', prompt: 'Were there covered pedestrian shopping streets in the area?', yes: 'Covered shopping streets were common', no: 'Shopping streets were generally open' },
+    { id: 'urbanextent', prompt: 'Could you travel for miles through the built-up area without reaching open countryside?', yes: 'The built-up area stretched for miles', no: 'Open countryside was usually close by' },
+    { id: 'urbandensity', prompt: 'Were residential neighbourhoods generally densely built and crowded?', yes: 'Neighbourhoods were usually densely populated', no: 'Neighbourhoods were generally spacious' },
     { id: 'centre', prompt: 'Were there several distinct commercial centres in your town or city?', yes: 'There were multiple commercial centres', no: 'There was one principal centre or no major centre' }
 ];
 

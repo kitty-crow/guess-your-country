@@ -37,3 +37,7 @@ test('city guesses are conditional on country evidence', () => {
     const japan = { iso2: 'JP', name: 'Japan', capital: 'Tokyo' };
     expect(guessCity(japan, [{ questionId: 'snow', value: 1 }, { questionId: 'heat', value: 1 }])).toBe('Sapporo');
 });
+
+test('no evidence cannot turn a capital or population rank into a city guess', () => {
+    expect(guessCity({ iso2: 'GB', name: 'United Kingdom', capital: 'London' }, [])).toBe('Not enough evidence');
+});
