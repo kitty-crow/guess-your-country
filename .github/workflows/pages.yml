@@ -69,6 +69,12 @@ jobs:
       - run: bun run guards
       - uses: actions/configure-pages@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Prefer Git for Windows Bash for Pages packaging
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          if not exist "%ProgramFiles%\Git\bin\bash.exe" exit /b 1
+          "%ProgramFiles%\Git\bin\bash.exe" --version || exit /b 1
+          >>"%GITHUB_PATH%" echo %ProgramFiles%\Git\bin
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
