@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, kittywin]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,12 +28,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: bun install
+      - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun test
       - run: bun run bundle
       - run: bun run check
       - run: bun vendor/pages/src/cli.ts build pages.config.ts
+      - run: bun install
+        working-directory: vendor/pages
+      - run: bunx playwright install chromium
+        working-directory: vendor/pages
+      - run: bun vendor/pages/src/cli.ts audit-mobile site
       - uses: actions/cache@v4
         with:
           path: .cache/code-guards

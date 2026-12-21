@@ -22,7 +22,7 @@ MobileBERT is loaded in a dedicated browser worker on the first written response
 
 ## Deployment
 
-The workflow builds JavaScript artefacts from strict TypeScript, compiles HTML from `templates/` with the pinned Pages submodule, checks and deploys the resulting `site/` artefact. Select GitHub Actions as the Pages source in repository settings. Private submodules may require a repository Actions secret called `SUBMODULE_TOKEN` with read access to all submodules.
+The workflow runs on the KittyWin self-hosted runner and builds JavaScript artefacts from strict TypeScript, compiles HTML from `templates/` with the pinned Pages submodule, checks and deploys the resulting `site/` artefact. Select GitHub Actions as the Pages source in repository settings. Private submodules may require a repository Actions secret called `SUBMODULE_TOKEN` with read access to all submodules.
 
 Code Guards is pinned in `vendor/code-guards` and runs all guards with strict mode, tests included and progress enabled.
 
