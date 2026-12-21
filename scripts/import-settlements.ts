@@ -16,6 +16,7 @@ interface Settlement {
     areaKm2: number;
     density: number;
     latitude: number;
+    longitude: number;
 }
 
 function csvFields(line: string): string[] {
@@ -38,9 +39,10 @@ function parseSettlement(fields: readonly string[], columns: readonly string[]):
         population: Math.round(Number(get('Pop')) * 1000),
         areaKm2: Number(get('AREA_km2')),
         density: Number(get('Pop_density')),
-        latitude: Number(get('PWCent_Latitude'))
+        latitude: Number(get('PWCent_Latitude')),
+        longitude: Number(get('PWCent_Longitude'))
     };
-    if (!Number.isInteger(row.id) || !/^[A-Z]{2}$/.test(row.country) || !row.name || !Number.isFinite(row.population) || row.population <= 0 || row.areaKm2 <= 0 || row.density <= 0 || !Number.isFinite(row.latitude) || Math.abs(row.latitude) > 90) throw new Error('Invalid settlement: ' + row.name);
+    if (!Number.isInteger(row.id) || !/^[A-Z]{2}$/.test(row.country) || !row.name || !Number.isFinite(row.population) || row.population <= 0 || row.areaKm2 <= 0 || row.density <= 0 || !Number.isFinite(row.latitude) || Math.abs(row.latitude) > 90 || !Number.isFinite(row.longitude) || Math.abs(row.longitude) > 180) throw new Error('Invalid settlement: ' + row.name);
     return row;
 }
 
@@ -71,14 +73,14 @@ const path = process.argv[2] ?? null;
 if (!path) throw new Error('Usage: bun scripts/import-settlements.ts <UN WUP 2025 city CSV.gz>');
 if (await checksum(path) !== expectedSha) throw new Error('Dataset checksum does not match the pinned source.');
 const rows = await readSettlements(path);
-if (new Set(rows.map(row => row.id)).size !== rows.length || rows.length < 1600) throw new Error('Invalid city catalogue.');
-const phases = [100, 300, 500, 1000, 1600];
-const top = rows.slice(0, 1600);
+if (new Set(rows.map(row => row.id)).size !== rows.length || rows.length < 3000) throw new Error('Invalid city catalogue.');
+const phases = [100, 300, 500, 1000, 1600, 2000, 3000];
+const top = rows.slice(0, 3000);
 const result = {
     source, sourceSha256: expectedSha, year: 2025, worldPopulation,
     phases: phases.map(count => coverage(rows, count)),
     settlements: top
 };
 await writeFile(new URL('../src/data/settlements-2025.json', import.meta.url),
-    JSON.stringify(result, null, 2) + '\n');
+    JSON.stringify({ ...result, settlements: [] }).replace('"settlements":[]', '"settlements":[\n' + top.map(row => JSON.stringify(row)).join(',\n') + '\n]') + '\n');
 console.log(result.phases);

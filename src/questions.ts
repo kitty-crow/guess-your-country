@@ -32,6 +32,9 @@ export const questions: readonly Question[] = [
     { id: 'cover', prompt: 'Were there covered pedestrian shopping streets in the area?', yes: 'Covered shopping streets were common', no: 'Shopping streets were generally open' },
     { id: 'urbanextent', prompt: 'Could you travel for miles through the built-up area without reaching open countryside?', yes: 'The built-up area stretched for miles', no: 'Open countryside was usually close by' },
     { id: 'urbandensity', prompt: 'Were residential neighbourhoods generally densely built and crowded?', yes: 'Neighbourhoods were usually densely populated', no: 'Neighbourhoods were generally spacious' },
+    { id: 'coldwinter', prompt: 'Was prolonged freezing weather a regular part of winter, rather than an occasional cold snap?', yes: 'Winters regularly had prolonged freezing weather', no: 'Prolonged freezing weather was unusual' },
+    { id: 'dryseason', prompt: 'Was there a recognisable season when rain became much less frequent?', yes: 'There was a recognisable dry season', no: 'Rain was spread fairly evenly across the year' },
+    { id: 'hotseason', prompt: 'Were summers generally hot for weeks at a time, rather than only during occasional heatwaves?', yes: 'Hot weather persisted for weeks', no: 'Hot weather was unusual or brief' },
     { id: 'centre', prompt: 'Were there several distinct commercial centres in your town or city?', yes: 'There were multiple commercial centres', no: 'There was one principal centre or no major centre' }
 ];
 

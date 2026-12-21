@@ -1,11 +1,11 @@
 # settlements
 
-The 2025 UN city catalogue supplies ranked population, urban area, density and population-weighted latitude
-for the 1,600 largest settlements.
+The 2025 UN city catalogue supplies ranked population, urban area, density and population-weighted latitude and longitude
+for the 3,000 largest settlements.
 
 - `settlements` contains the official rows, including the UN city identifier
   and ISO country code. `settlementCoverage` contains cumulative population
-  totals for ranks 100, 300, 500, 1,000 and 1,600.
+  totals for ranks 100, 300, 500, 1,000, 1,600, 2,000 and 3,000.
 - `SettlementProfile` extends CitySeed with a stable candidate ID, country
   code and population. A population of zero marks a manually added candidate
   outside the UN selection.

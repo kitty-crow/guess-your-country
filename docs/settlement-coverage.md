@@ -1,6 +1,6 @@
 # Settlement coverage and release criteria
 
-The catalogue is the 1,600 most populous urban centres in the UN DESA
+The catalogue is the 3,000 most populous urban centres in the UN DESA
 World Urbanization Prospects 2025 mid-year city data. These are harmonised
 urban areas rather than administrative municipalities. A town inside one of
 these areas is not automatically a separate city-level label.
@@ -22,6 +22,8 @@ bun scripts/import-settlements.ts /path/to/WUP2025-DB-DEGURBA-Cities-Population-
 | 3 | 301–500 | 500 | 1,829,324,942 | 22.3% |
 | 4 | 501–1,000 | 1,000 | 2,197,884,896 | 26.8% |
 | 5 | 1,001–1,600 | 1,600 | 2,461,053,533 | 30.01% |
+| 6 | 1,601–2,000 | 2,000 | 2,589,199,313 | 31.58% |
+| 7 | 2,001–3,000 | 3,000 | 2,827,257,016 | 34.48% |
 
 The denominator is the UN's rounded 2025 global population of 8.2 billion.
 At least 1,598 urban centres from the same dataset are needed to reach 30%
@@ -30,20 +32,20 @@ smaller towns and rural areas are necessary for 50%.
 
 ## Candidate coverage versus inference
 
-All 1,600 ranked settlements are candidates, and existing smaller experimental
+All 3,000 ranked settlements are candidates, and existing smaller experimental
 profiles remain available. UN city identifiers are stable within this
-release. The import includes measured population, area, density and population-weighted latitude. Area, density and seasonal daylight variation supply weak evidence for three indirect questions.
+release. The import includes measured population, area, density and population-weighted latitude and longitude. Area, density and seasonal daylight variation supply weak evidence for three indirect questions.
 The legacy experimental profiles lack survey validation.
-Missing traits are neutral. Country evidence for the 150 countries and territories in this
+Missing traits are neutral. Country evidence for the 168 countries and territories in this
 catalogue is incomplete.
 
 The city scorer abstains when evidence is weak or tied, rather than presenting
 a capital or the largest city as an inferred result. Most new cities cannot
-yet be uniquely distinguished from their two weak features alone. Binary split selection maximises expected information gain over joint country and settlement candidates.
+yet be uniquely distinguished from these weak physical and infrastructure features alone. Binary split selection maximises expected information gain over joint country and settlement candidates.
 
 ## Research phases
 
-Across the five phases, add independently
+Across the seven phases, add independently
 sourced, time-aware city and country evidence (transport access, climate and
 snow, water and electrical reliability, housing and school arrangements).
 Record data source, year, geographic resolution and coverage for each
@@ -78,7 +80,7 @@ participant’s original settlement label. The accuracy denominator includes
 all sessions, including abstentions and origins outside the catalogue.
 The evaluator reports weighted country top-1, country top-3, exact joint
 country/city top-1 and country abstention.
-The evaluator loads the same dated metro and validated Wikipedia corpus as
+The evaluator loads the same historical climate, dated metro and validated Wikipedia corpus as
 an offline Pages build. A Wilson interval using effective sample size is a rough diagnostic;
 a clustered/stratified sample requires a design-aware interval too.
 

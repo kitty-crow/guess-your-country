@@ -1,8 +1,9 @@
+import { climateEvidence, stableClimateTraits } from '../src/climate.ts';
 import { expect, test } from 'bun:test';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { corpusTraits, corpusXml, metroEvidence, setCorpusEvidence } from '../src/corpus.ts';
+import { baseCorpusEvidence, corpusTraits, corpusXml, metroEvidence, setCorpusEvidence } from '../src/corpus.ts';
 import { cachedContent, cachedRevision, mergeManifests, sha, writeChanged, type CacheEntry } from '../scripts/corpus-cache.ts';
 import { retryDelay } from '../scripts/wiki-api.ts';
 import { learnedTrait, learnFeedback } from '../src/learning.ts';
@@ -10,7 +11,7 @@ import { learnedTrait, learnFeedback } from '../src/learning.ts';
 test('the corpus uses dated evidence without assigning recent metro openings to childhood', () => {
     expect(metroEvidence().length).toBeGreaterThan(90);
     expect(corpusTraits('un:6030').metro ?? null).toBe(.55);
-    expect(Object.keys(corpusTraits('un:5590'))).toEqual([]);
+    expect(corpusTraits('un:5590').metro ?? null).toBeNull();
     expect(corpusXml(metroEvidence())).toContain('&amp;oldid=');
 });
 
@@ -48,7 +49,7 @@ test('consented corrections accumulate only decisive answers with minimum group 
 });
 
 test('the same source-derived evidence can be installed in the browser and evaluation', () => {
-    const baseline = metroEvidence();
+    const baseline = baseCorpusEvidence();
     try {
         setCorpusEvidence([...baseline, { settlementId: 'un:6030', questionId: 'snow', value: -.2, source: 'https://en.wikipedia.org/w/index.php?oldid=123', year: 2025 }]);
         expect(corpusTraits('un:6030').snow ?? null).toBe(-.2);
@@ -70,4 +71,12 @@ test('Wikipedia retry delay honours the server and increases on repeated limits'
     expect(retryDelay('120', 0)).toBe(120_000);
     expect(retryDelay(null, 1)).toBe(120_000);
     expect(retryDelay('1', 2)).toBe(240_000);
+});
+
+test('historical climate evidence is neutral when periods disagree or a location is unresolved', () => {
+    expect(stableClimateTraits(1, 3)).toEqual({ coldwinter: -.25, hotseason: .25 });
+    expect(stableClimateTraits(25, 26)).toEqual({ coldwinter: .25, dryseason: -.25 });
+    expect(stableClimateTraits(null, 1)).toEqual({});
+    expect(climateEvidence().length).toBeGreaterThan(5000);
+    expect(corpusTraits('un:5590').coldwinter ?? null).toBe(-.25);
 });

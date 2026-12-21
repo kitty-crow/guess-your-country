@@ -14,6 +14,7 @@
 - [settlements](modules/settlements.md)
 - [evaluation](modules/evaluation.md)
 - [corpus](modules/corpus.md)
+- [climate](modules/climate.md)
 - [learning](modules/learning.md)
 - [corpus-cache](modules/corpus-cache.md)
 - [wikipedia-nlp](modules/wikipedia-nlp.md)

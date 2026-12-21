@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { corpusXml, metroEvidence } from '../src/corpus.ts';
+import { corpusXml, baseCorpusEvidence } from '../src/corpus.ts';
 import { settlements } from '../src/settlements.ts';
 import { cachedWikipediaEvidence, distilWikipedia } from './wikipedia-nlp.ts';
 import { saveSnapshot, sha, writeChanged } from './corpus-cache.ts';
@@ -10,7 +10,7 @@ const size = Number(process.argv[process.argv.indexOf('--refresh') + 1] ?? settl
 const start = process.argv.includes('--from') ? Number(process.argv[process.argv.indexOf('--from') + 1] ?? 1) : 1;
 if (refresh && (!Number.isInteger(start) || start < 1 || start > size)) throw new Error('Invalid starting rank');
 if (refresh && (!Number.isInteger(size) || size < 1 || size > settlements.length)) throw new Error('Expected refresh count 1 to ' + settlements.length);
-const traits = metroEvidence();
+const traits = baseCorpusEvidence();
 if (refresh) {
     const targets = settlements.slice(start - 1, size).map(row => {
         const matches = row.name.match(/\(([^)]+)\)$/) ?? [];

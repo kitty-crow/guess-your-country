@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { metroEvidence, setCorpusEvidence } from '../src/corpus.ts';
+import { baseCorpusEvidence, setCorpusEvidence } from '../src/corpus.ts';
 import { cachedWikipediaEvidence } from './wikipedia-nlp.ts';
 import { evaluate, type EvaluationCase } from '../src/evaluation.ts';
 import { questions, limit } from '../src/questions.ts';
@@ -47,7 +47,7 @@ if (!Array.isArray(raw) || !Array.isArray(countries)) throw new Error('Expected 
 const places = countries.map(parsePlace);
 const cases = raw.map(parseRecord);
 if (cases.some(record => !places.some(place => place.iso2 === record.country))) throw new Error('Unknown country label');
-const corpus = [...metroEvidence(), ...await cachedWikipediaEvidence()];
+const corpus = [...baseCorpusEvidence(), ...await cachedWikipediaEvidence()];
 setCorpusEvidence(corpus);
 const result = evaluate(places, cases);
 const phase = settlementCoverage.at(-1) ?? null;

@@ -3,19 +3,19 @@ import { settlementCoverage, settlements, settlementProfiles } from '../src/sett
 import { rankCities } from '../src/engine.ts';
 import { evaluate } from '../src/evaluation.ts';
 
-test('UN settlement catalogue has 1600 unique entries in population order', () => {
-    expect(settlements.length).toBe(1600);
-    expect(new Set(settlements.map(city => city.id)).size).toBe(1600);
+test('UN settlement catalogue has 3000 unique entries in population order', () => {
+    expect(settlements.length).toBe(3000);
+    expect(new Set(settlements.map(city => city.id)).size).toBe(3000);
     expect(settlements.every((city, index) => city.population <= (settlements[index - 1] ?? city).population)).toBe(true);
-    expect(settlementCoverage.map(phase => phase.count)).toEqual([100, 300, 500, 1000, 1600]);
+    expect(settlementCoverage.map(phase => phase.count)).toEqual([100, 300, 500, 1000, 1600, 2000, 3000]);
     expect((settlementCoverage.at(-1) ?? { worldShare: 0 }).worldShare).toBeGreaterThanOrEqual(.30);
     expect((settlementCoverage.at(-1) ?? { population: 0 }).population).toBe(settlements.reduce((sum, city) => sum + city.population, 0));
 });
 
-test('all 1600 settlements participate in ranking and aliases are not duplicate candidates', () => {
+test('all 3000 settlements participate in ranking and aliases are not duplicate candidates', () => {
     const countries = [...new Set(settlements.map(city => city.country))];
     const profiles = countries.flatMap(country => settlementProfiles(country));
-    expect(profiles.filter(city => city.id.startsWith('un:')).length).toBe(1600);
+    expect(profiles.filter(city => city.id.startsWith('un:')).length).toBe(3000);
     expect(settlementProfiles('JP').filter(city => city.name === 'Tokyo').length).toBe(1);
     expect(settlementProfiles('MX').some(city => city.name === 'Texcoco')).toBe(true);
     const ranks = rankCities({ iso2: 'ID', name: 'Indonesia', capital: 'Jakarta', region: '' }, [{ questionId: 'urbanextent', value: 1 }]);

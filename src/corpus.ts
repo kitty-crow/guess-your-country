@@ -1,3 +1,4 @@
+import { climateEvidence, climateSource } from './climate.ts';
 import metro from './data/metro-corpus.json';
 import { questions } from './questions.ts';
 
@@ -27,7 +28,11 @@ function indexTraits(traits: readonly CorpusTrait[]): Map<string, CorpusTrait[]>
     return index;
 }
 
-let active = indexTraits(metroEvidence());
+export function baseCorpusEvidence(): CorpusTrait[] {
+    return [...metroEvidence(), ...climateEvidence()];
+}
+
+let active = indexTraits(baseCorpusEvidence());
 
 function escapeXml(value: string): string {
     return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -44,7 +49,7 @@ function readTrait(node: Element): CorpusTrait | null {
     const value = Number(node.getAttribute('value') ?? 'NaN');
     const year = Number(node.getAttribute('year') ?? 'NaN');
     const source = node.getAttribute('source') ?? '';
-    if (!/^un:\d+$/.test(settlementId) || !questions.some(q => q.id === questionId) || !Number.isFinite(value) || Math.abs(value) > 1 || !Number.isInteger(year) || !source.startsWith('https://en.wikipedia.org/')) return null;
+    if (!/^un:\d+$/.test(settlementId) || !questions.some(q => q.id === questionId) || !Number.isFinite(value) || Math.abs(value) > 1 || !Number.isInteger(year) || !(source.startsWith('https://en.wikipedia.org/') || source === climateSource)) return null;
     return { settlementId, questionId, value, source, year };
 }
 

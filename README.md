@@ -16,7 +16,7 @@ bun vendor/pages/src/serve.ts site
 
 ## How it works
 
-CountryStateCity supplies the country and city index. The UN WUP 2025 catalogue adds the 1,600 largest urban centres, with weak urban extent, density and seasonal daylight traits. The ranker maintains a joint distribution over country and settlement hypotheses, including a country-only candidate for unprofiled settlements. Each question is a probabilistic binary split; the next trait maximises expected information gain. MobileBERT measures support for both branches and updates the distribution. The visible evidence summary reports the actual change in geographical profile support.
+CountryStateCity supplies the country and city index. The UN WUP 2025 catalogue adds the 3,000 largest urban centres, with weak urban extent, density and seasonal daylight traits, plus historical climate evidence. The ranker maintains a joint distribution over country and settlement hypotheses, including a country-only candidate for unprofiled settlements. Each question is a probabilistic binary split; the next trait maximises expected information gain. MobileBERT measures support for both branches and updates the distribution. The visible evidence summary reports the actual change in geographical profile support.
 
 FLAN-T5 Small samples a question about the selected trait. The worker checks the wording for direct origin cues and tests semantic consistency in both directions with MobileBERT. Rejected wording or generation failures use a variable phrasing of the original question. Both quantised models are downloaded from Hugging Face, cached by the browser and executed on a dedicated WASM worker.
 
@@ -24,7 +24,7 @@ FLAN-T5 Small samples a question about the selected trait. The worker checks the
 
 ## Settlement evidence
 
-The build writes a local XML evidence corpus with cited Wikipedia revisions and an SHA-256 manifest. A pinned metro catalogue supplies dated facts; deployment refreshes use MobileBERT NLP on changed articles. A committed distilled baseline supports offline builds; the persistent cache skips unchanged data. See [corpus and feedback](docs/settlement-corpus.md).
+The build writes a local XML evidence corpus with cited Wikipedia revisions and an SHA-256 manifest. A pinned metro catalogue and historical climate maps supply dated facts; deployment refreshes use MobileBERT NLP on changed articles. A committed distilled baseline supports offline builds; the persistent cache skips unchanged data. See [corpus and feedback](docs/settlement-corpus.md).
 
 ## Deployment
 
