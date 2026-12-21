@@ -47,10 +47,10 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
       - run: bun run bundle
-      - run: bun run check
-      - run: bun vendor/pages/src/cli.ts build pages.config.ts
       - run: bun install
         working-directory: vendor/pages
+      - run: bun run check
+      - run: bun vendor/pages/src/cli.ts build pages.config.ts
       - run: bun x playwright install chromium
         working-directory: vendor/pages
       - run: bun vendor/pages/src/cli.ts audit-mobile site
