@@ -1,3 +1,4 @@
+import { corpusTraits } from './corpus.ts';
 import dataset from './data/settlements-2025.json';
 import { citySeeds, type CitySeed } from './profiles.ts';
 
@@ -52,7 +53,7 @@ function legacyProfiles(country: string, candidates: readonly SettlementProfile[
 
 export function settlementProfiles(country: string): SettlementProfile[] {
     const candidates = official.filter(city => city.country === country);
-    return [...candidates, ...legacyProfiles(country, candidates)];
+    return [...candidates.map(city => ({ ...city, traits: { ...city.traits, ...corpusTraits(city.id) } })), ...legacyProfiles(country, candidates)];
 }
 
 export function settlementTendency(country: string, questionId: string): number {

@@ -1,0 +1,47 @@
+import { expect, test } from 'bun:test';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { corpusTraits, corpusXml, metroEvidence } from '../src/corpus.ts';
+import { cachedContent, cachedRevision, sha, writeChanged, type CacheEntry } from '../scripts/corpus-cache.ts';
+import { learnedTrait, learnFeedback } from '../src/learning.ts';
+
+test('the corpus uses dated evidence without assigning recent metro openings to childhood', () => {
+    expect(metroEvidence().length).toBeGreaterThan(90);
+    expect(corpusTraits('un:6030').metro ?? null).toBe(.55);
+    expect(Object.keys(corpusTraits('un:5590'))).toEqual([]);
+    expect(corpusXml(metroEvidence())).toContain('&amp;oldid=');
+});
+
+test('revision and content hashes invalidate cache when the extractor changes', () => {
+    const entry: CacheEntry = { title: 'Tokyo', country: 'Japan', revision: 123, contentSha: sha('same text'), extractorSha: sha('extractor'), evidenceSha: sha('[]'), traits: [] };
+    expect(cachedRevision(entry, 'Tokyo', 'Japan', 123, entry.extractorSha)).toBe(true);
+    expect(cachedRevision(entry, 'Tokyo', 'Japan', 124, entry.extractorSha)).toBe(false);
+    expect(cachedContent(entry, 'Tokyo', 'Japan', sha('same text'), entry.extractorSha)).toBe(true);
+    expect(cachedContent(entry, 'Tokyo', 'Japan', sha('same text'), sha('updated'))).toBe(false);
+});
+
+test('unchanged corpus output is not rewritten', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'guess-corpus-'));
+    try {
+        const path = join(dir, 'corpus.xml');
+        expect(await writeChanged(path, '<corpus/>')).toBe(true);
+        const before = await stat(path);
+        expect(await writeChanged(path, '<corpus/>')).toBe(false);
+        expect((await stat(path)).mtimeMs).toBe(before.mtimeMs);
+        expect(await writeChanged(path, '<updated/>')).toBe(true);
+        expect(await readFile(path, 'utf8')).toBe('<updated/>');
+    } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('consented corrections accumulate only decisive answers with minimum group size', () => {
+    const record = { schema: 1, country: 'JP', city: 'Tokyo', answers: [{ questionId: 'water', value: .1 }, { questionId: 'snow', value: .5 }] };
+    expect(learnFeedback(Array.from({ length: 9 }, () => record), ['JP']).countries).toEqual({});
+    const output = learnFeedback(Array.from({ length: 10 }, () => record), ['JP']);
+    const country = output.countries.JP ?? {};
+    const water = country.water ?? null;
+    expect(water === null ? 0 : water.count).toBe(10);
+    expect(country.snow ?? null).toBeNull();
+    expect(learnedTrait(.5, water)).toBeLessThan(.5);
+    expect(Object.keys(output.settlements)).toContain('un:6030');
+});

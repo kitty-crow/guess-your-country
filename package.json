@@ -10,10 +10,12 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test ./tests",
-    "bundle": "vite build",
+    "bundle": "vite build && bun scripts/build-corpus.ts",
     "build": "bun run bundle && bun vendor/pages/src/cli.ts build pages.config.ts",
     "check": "bun vendor/pages/src/cli.ts check pages.config.ts",
-    "guards": "bun scripts/guards.ts"
+    "guards": "bun scripts/guards.ts",
+    "corpus:refresh": "bun scripts/build-corpus.ts --refresh",
+    "feedback:learn": "bun scripts/learn-feedback.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",

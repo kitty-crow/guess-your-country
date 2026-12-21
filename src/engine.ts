@@ -1,3 +1,4 @@
+import { learned, learnedTrait } from './learning.ts';
 import { questions, limit, type Question } from './questions.ts';
 import { countrySeeds } from './profiles.ts';
 import { settlementProfiles, type SettlementProfile } from './settlements.ts';
@@ -50,7 +51,13 @@ export function hypotheses(places: readonly Place[]): Hypothesis[] {
 function characteristic(hypothesis: Hypothesis, questionId: string): number {
     const national = countrySeeds[hypothesis.place.iso2] ?? {};
     const local: Readonly<Record<string, number>> = hypothesis.city === null ? {} : hypothesis.city.traits;
-    return local[questionId] ?? (national[questionId] ?? 0);
+    const baseline = local[questionId] ?? (national[questionId] ?? 0);
+    const country = learned.countries[hypothesis.place.iso2] ?? {};
+    const city = hypothesis.city === null ? {} : (learned.settlements[hypothesis.city.id] ?? {});
+    const cityObservation = city[questionId] ?? null;
+    if (cityObservation !== null) return learnedTrait(baseline, cityObservation);
+    if (questionId in local) return baseline;
+    return learnedTrait(baseline, country[questionId] ?? null);
 }
 
 export function branchProbability(hypothesis: Hypothesis, questionId: string): number {

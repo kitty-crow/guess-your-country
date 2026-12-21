@@ -22,6 +22,10 @@ FLAN-T5 Small samples a question about the selected trait. The worker checks the
 
 [Coverage and release criteria](docs/settlement-coverage.md) describes the labelled evaluation. The profiles and scores remain experimental.
 
+## Settlement evidence
+
+The build writes a local XML evidence corpus with cited Wikipedia revisions and an SHA-256 manifest. A pinned metro catalogue supplies dated facts; deployment refreshes use MobileBERT NLP on changed articles. The persistent cache skips unchanged data. See [corpus and feedback](docs/settlement-corpus.md).
+
 ## Deployment
 
 The workflow runs on the KittyWin self-hosted runner and builds JavaScript artefacts from strict TypeScript, compiles HTML from `templates/` with the pinned Pages submodule, checks and deploys the resulting `site/` artefact. Select GitHub Actions as the Pages source in repository settings. Private submodules may require a repository Actions secret called `SUBMODULE_TOKEN` with read access to all submodules.
@@ -38,7 +42,7 @@ bun run guards
 
 ## Optional feedback
 
-Set an HTTPS endpoint in `feedback.json` to enable an unchecked opt-in control. POST requests use JSON with schema version, app version, question IDs and numeric model-derived evidence scores, three guesses, and the voluntarily supplied correct country code and city. No raw answer, precise address, cookies or account identifier is sent. The server must allow the Pages origin through CORS, validate and rate-limit payloads, and support deletion and retention policies. Nothing is uploaded if no endpoint is configured or consent is unchecked. Collected labels can be used to estimate question likelihoods and expand city profiles; retraining is not automatic.
+Set an HTTPS endpoint in `feedback.json` to enable an unchecked opt-in control. POST requests use JSON with schema version, app version, question IDs and numeric model-derived evidence scores, three guesses, and the voluntarily supplied correct country code and city. No raw answer, precise address, cookies or account identifier is sent. The server must allow the Pages origin through CORS, validate and rate-limit payloads, and support deletion and retention policies. Nothing is uploaded if no endpoint is configured or consent is unchecked. The feedback import produces a smoothed aggregate snapshot for use by subsequent builds; see the corpus and feedback documentation.
 
 ## Data and licences
 

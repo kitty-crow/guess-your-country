@@ -18,3 +18,5 @@ for the 500 largest settlements.
 Extent and density traits are ±0.35 at the specified thresholds and zero otherwise.
 
 [Coverage methodology](../settlement-coverage.md).
+
+Source-derived traits from the generated corpus override experimental local traits.

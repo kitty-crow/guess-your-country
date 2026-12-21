@@ -21,3 +21,5 @@ of 0.5 leaves the distribution unchanged.
 
 National traits serve as a fallback for missing local traits. A missing
 national trait yields equal branch likelihoods.
+
+The initial likelihood incorporates source-derived traits and a smoothed feedback aggregate when available.
