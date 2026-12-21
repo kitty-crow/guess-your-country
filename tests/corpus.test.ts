@@ -3,7 +3,8 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { corpusTraits, corpusXml, metroEvidence, setCorpusEvidence } from '../src/corpus.ts';
-import { cachedContent, cachedRevision, sha, writeChanged, type CacheEntry } from '../scripts/corpus-cache.ts';
+import { cachedContent, cachedRevision, mergeManifests, sha, writeChanged, type CacheEntry } from '../scripts/corpus-cache.ts';
+import { retryDelay } from '../scripts/wiki-api.ts';
 import { learnedTrait, learnFeedback } from '../src/learning.ts';
 
 test('the corpus uses dated evidence without assigning recent metro openings to childhood', () => {
@@ -52,4 +53,21 @@ test('the same source-derived evidence can be installed in the browser and evalu
         setCorpusEvidence([...baseline, { settlementId: 'un:6030', questionId: 'snow', value: -.2, source: 'https://en.wikipedia.org/w/index.php?oldid=123', year: 2025 }]);
         expect(corpusTraits('un:6030').snow ?? null).toBe(-.2);
     } finally { setCorpusEvidence(baseline); }
+});
+
+test('older restored caches retain missing or newer committed evidence', () => {
+    const entry: CacheEntry = { title: 'Tokyo', country: 'Japan', revision: 123, contentSha: sha('same text'), extractorSha: sha('extractor'), evidenceSha: sha('[]'), traits: [] };
+    const merged = mergeManifests({ a: entry, b: entry }, { a: { ...entry, revision: 122 }, c: { ...entry, revision: 124 } });
+    expect((merged.a ?? entry).revision).toBe(123);
+    expect(Object.keys(merged).sort()).toEqual(['a', 'b', 'c']);
+    expect((merged.c ?? entry).revision).toBe(124);
+    const old = { ...entry, extractorSha: sha('old extractor') };
+    const current = mergeManifests({ a: entry }, { a: old }, entry.extractorSha);
+    expect((current.a ?? old).extractorSha).toBe(entry.extractorSha);
+});
+
+test('Wikipedia retry delay honours the server and increases on repeated limits', () => {
+    expect(retryDelay('120', 0)).toBe(120_000);
+    expect(retryDelay(null, 1)).toBe(120_000);
+    expect(retryDelay('1', 2)).toBe(240_000);
 });

@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       corpus_count:
-        description: Number of leading settlements to refresh (100, 300 or 500)
+        description: Number of leading settlements to refresh (100, 300, 500, 1000 or 1600)
         required: true
         default: '100'
         type: choice
-        options: ['100', '300', '500']
+        options: ['100', '300', '500', '1000', '1600']
 
 permissions:
   contents: read
@@ -69,7 +69,7 @@ jobs:
           restore-keys: wikipedia-corpus-v1-${{ runner.os }}-
       - name: Refresh Wikipedia corpus for deployment
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: bun scripts/build-corpus.ts --refresh 500
+        run: bun scripts/build-corpus.ts --refresh 1600
       - name: Refresh selected corpus phase
         if: github.event_name == 'workflow_dispatch'
         run: bun scripts/build-corpus.ts --refresh ${{ inputs.corpus_count }}

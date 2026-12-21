@@ -15,6 +15,7 @@ interface Settlement {
     population: number;
     areaKm2: number;
     density: number;
+    latitude: number;
 }
 
 function csvFields(line: string): string[] {
@@ -36,9 +37,10 @@ function parseSettlement(fields: readonly string[], columns: readonly string[]):
         name: get('City_Name'),
         population: Math.round(Number(get('Pop')) * 1000),
         areaKm2: Number(get('AREA_km2')),
-        density: Number(get('Pop_density'))
+        density: Number(get('Pop_density')),
+        latitude: Number(get('PWCent_Latitude'))
     };
-    if (!Number.isInteger(row.id) || !/^[A-Z]{2}$/.test(row.country) || !row.name || !Number.isFinite(row.population) || row.population <= 0 || row.areaKm2 <= 0 || row.density <= 0) throw new Error('Invalid settlement: ' + row.name);
+    if (!Number.isInteger(row.id) || !/^[A-Z]{2}$/.test(row.country) || !row.name || !Number.isFinite(row.population) || row.population <= 0 || row.areaKm2 <= 0 || row.density <= 0 || !Number.isFinite(row.latitude) || Math.abs(row.latitude) > 90) throw new Error('Invalid settlement: ' + row.name);
     return row;
 }
 
@@ -69,11 +71,12 @@ const path = process.argv[2] ?? null;
 if (!path) throw new Error('Usage: bun scripts/import-settlements.ts <UN WUP 2025 city CSV.gz>');
 if (await checksum(path) !== expectedSha) throw new Error('Dataset checksum does not match the pinned source.');
 const rows = await readSettlements(path);
-if (new Set(rows.map(row => row.id)).size !== rows.length || rows.length < 500) throw new Error('Invalid city catalogue.');
-const top = rows.slice(0, 500);
+if (new Set(rows.map(row => row.id)).size !== rows.length || rows.length < 1600) throw new Error('Invalid city catalogue.');
+const phases = [100, 300, 500, 1000, 1600];
+const top = rows.slice(0, 1600);
 const result = {
     source, sourceSha256: expectedSha, year: 2025, worldPopulation,
-    phases: [100, 300, 500].map(count => coverage(rows, count)),
+    phases: phases.map(count => coverage(rows, count)),
     settlements: top
 };
 await writeFile(new URL('../src/data/settlements-2025.json', import.meta.url),

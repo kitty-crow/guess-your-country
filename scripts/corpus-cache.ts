@@ -69,8 +69,8 @@ function decodeEntry(value: Json, id: string): CacheEntry | null {
     return { title, country, revision, contentSha, extractorSha, evidenceSha, traits: decoded };
 }
 
-export async function readManifest(): Promise<Manifest> {
-    const body = await readFile(manifestPath, 'utf8').catch(() => readFile(seedPath, 'utf8').catch(() => ''));
+async function readEntries(path: string): Promise<Manifest> {
+    const body = await readFile(path, 'utf8').catch(() => '');
     if (!body) return {};
     const data = parse(body);
     if (!hasFields(data) || (data.schema ?? null) !== 1) throw new Error('Unsupported corpus cache manifest');
@@ -80,6 +80,21 @@ export async function readManifest(): Promise<Manifest> {
         const entry = decodeEntry(row, id);
         return entry === null ? [] : [[id, entry]];
     }));
+}
+
+export function mergeManifests(seed: Manifest, local: Manifest, extractorSha = ''): Manifest {
+    const entries = { ...seed };
+    for (const [id, entry] of Object.entries(local)) {
+        const prior = entries[id] ?? null;
+        const localMatches = entry.extractorSha === extractorSha;
+        const seedMatches = prior !== null && prior.extractorSha === extractorSha;
+        if (prior === null || (localMatches && !seedMatches) || (localMatches === seedMatches && entry.revision >= prior.revision)) entries[id] = entry;
+    }
+    return entries;
+}
+
+export async function readManifest(extractorSha = ''): Promise<Manifest> {
+    return mergeManifests(await readEntries(seedPath), await readEntries(manifestPath), extractorSha);
 }
 
 export async function saveManifest(manifest: Manifest): Promise<boolean> {

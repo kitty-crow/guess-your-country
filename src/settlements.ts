@@ -17,11 +17,20 @@ function tendency(value: number, low: number, high: number): number {
     return 0;
 }
 
+// Difference in daylight duration between the solstices, using the
+// population-weighted latitude and mean axial tilt, independent of longitude.
+function seasonalDaylight(latitude: number): number {
+    const radians = Math.PI / 180;
+    const hourAngle = Math.acos(Math.max(-1, -Math.tan(Math.abs(latitude) * radians) * Math.tan(23.44 * radians)));
+    return 48 * hourAngle / Math.PI - 24;
+}
+
 // These are deliberately weak proxies, not measured answers to the questions.
 function urbanTraits(row: typeof settlements[number]): Readonly<Record<string, number>> {
     return {
         urbanextent: tendency(row.areaKm2, 100, 500),
-        urbandensity: tendency(row.density, 2500, 8000)
+        urbandensity: tendency(row.density, 2500, 8000),
+        daylight: tendency(seasonalDaylight(row.latitude), 2, 5.5)
     };
 }
 
@@ -43,7 +52,17 @@ function officialProfile(row: typeof settlements[number]): SettlementProfile {
     };
 }
 
-const official = settlements.map(officialProfile);
+function profilesByCountry(): Map<string, SettlementProfile[]> {
+    const index = new Map<string, SettlementProfile[]>();
+    for (const row of settlements) {
+        const group = index.get(row.country) ?? [];
+        group.push(officialProfile(row));
+        index.set(row.country, group);
+    }
+    return index;
+}
+
+const official = profilesByCountry();
 
 function legacyProfiles(country: string, candidates: readonly SettlementProfile[]): SettlementProfile[] {
     return (citySeeds[country] ?? [])
@@ -52,12 +71,12 @@ function legacyProfiles(country: string, candidates: readonly SettlementProfile[
 }
 
 export function settlementProfiles(country: string): SettlementProfile[] {
-    const candidates = official.filter(city => city.country === country);
+    const candidates = official.get(country) ?? [];
     return [...candidates.map(city => ({ ...city, traits: { ...city.traits, ...corpusTraits(city.id) } })), ...legacyProfiles(country, candidates)];
 }
 
 export function settlementTendency(country: string, questionId: string): number {
-    const cities = official.filter(city => city.country === country);
+    const cities = official.get(country) ?? [];
     // Do not infer that all residents of a country live in its large cities.
     const weight = cities.reduce((sum, city) => sum + city.population, 0);
     const evidence = cities.reduce((sum, city) => sum + city.population * (city.traits[questionId] ?? 0), 0);

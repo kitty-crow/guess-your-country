@@ -19,3 +19,5 @@
 - [wikipedia-nlp](modules/wikipedia-nlp.md)
 - [Settlement corpus and feedback](settlement-corpus.md)
 - [Settlement coverage and release criteria](settlement-coverage.md)
+
+- [wiki-api](modules/wiki-api.md) - Wikipedia request pacing and retries.

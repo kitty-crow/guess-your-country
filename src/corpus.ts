@@ -17,7 +17,17 @@ export function metroEvidence(): CorpusTrait[] {
     })).filter(fact => fact.value !== 0);
 }
 
-let active: readonly CorpusTrait[] = metroEvidence();
+function indexTraits(traits: readonly CorpusTrait[]): Map<string, CorpusTrait[]> {
+    const index = new Map<string, CorpusTrait[]>();
+    for (const trait of traits) {
+        const group = index.get(trait.settlementId) ?? [];
+        group.push(trait);
+        index.set(trait.settlementId, group);
+    }
+    return index;
+}
+
+let active = indexTraits(metroEvidence());
 
 function escapeXml(value: string): string {
     return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -48,7 +58,7 @@ export function parseCorpus(xml: string): CorpusTrait[] {
 }
 
 export function setCorpusEvidence(traits: readonly CorpusTrait[]): void {
-    active = [...traits];
+    active = indexTraits(traits);
 }
 
 export async function loadCorpus(): Promise<void> {
@@ -60,7 +70,7 @@ export async function loadCorpus(): Promise<void> {
 
 export function corpusTraits(settlementId: string): Readonly<Record<string, number>> {
     const result: Record<string, number> = {};
-    for (const trait of active.filter(row => row.settlementId === settlementId)) {
+    for (const trait of active.get(settlementId) ?? []) {
         const previous = result[trait.questionId] ?? 0;
         // Conflicting source statements must not be silently accumulated.
         result[trait.questionId] = previous * trait.value < 0 ? 0 : Math.abs(previous) >= Math.abs(trait.value) ? previous : trait.value;

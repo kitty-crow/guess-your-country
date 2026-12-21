@@ -1,7 +1,7 @@
 {
   "source": "https://en.wikipedia.org/w/index.php?title=List_of_metro_systems&oldid=1392688347",
   "revision": 1392688347,
-  "sourceSha256": "4033c6bdfb4f005454ebdc57e80f6bdfba53defc7656fdb69573ba2160a191b8",
+  "sourceSha256": "2b5650af1c41940aa81e42f81721fea0e7d164f8580349f1154e557b82164236",
   "facts": [
     {
       "settlementId": "un:5590",
@@ -1016,6 +1016,126 @@
       "city": "Rotterdam",
       "country": "NL",
       "firstListedMetroYear": 1968
+    },
+    {
+      "settlementId": "un:11782",
+      "city": "Jinhua",
+      "country": "CN",
+      "firstListedMetroYear": 2022
+    },
+    {
+      "settlementId": "un:797",
+      "city": "Glasgow",
+      "country": "GB",
+      "firstListedMetroYear": 1896
+    },
+    {
+      "settlementId": "un:6468",
+      "city": "Samara",
+      "country": "RU",
+      "firstListedMetroYear": 1987
+    },
+    {
+      "settlementId": "un:6300",
+      "city": "Shiraz",
+      "country": "IR",
+      "firstListedMetroYear": 2014
+    },
+    {
+      "settlementId": "un:450",
+      "city": "Tbilisi",
+      "country": "GE",
+      "firstListedMetroYear": 1966
+    },
+    {
+      "settlementId": "un:3549",
+      "city": "Lille",
+      "country": "FR",
+      "firstListedMetroYear": 1983
+    },
+    {
+      "settlementId": "un:4276",
+      "city": "Marseille",
+      "country": "FR",
+      "firstListedMetroYear": 1977
+    },
+    {
+      "settlementId": "un:931",
+      "city": "Oslo",
+      "country": "NO",
+      "firstListedMetroYear": 1966
+    },
+    {
+      "settlementId": "un:3763",
+      "city": "Dnipro",
+      "country": "UA",
+      "firstListedMetroYear": 1995
+    },
+    {
+      "settlementId": "un:10590",
+      "city": "Suzhou",
+      "country": "CN",
+      "firstListedMetroYear": 2012
+    },
+    {
+      "settlementId": "un:567",
+      "city": "Thessaloniki",
+      "country": "GR",
+      "firstListedMetroYear": 2024
+    },
+    {
+      "settlementId": "un:4021",
+      "city": "Bilbao",
+      "country": "ES",
+      "firstListedMetroYear": 1995
+    },
+    {
+      "settlementId": "un:5071",
+      "city": "Nuremberg",
+      "country": "DE",
+      "firstListedMetroYear": 1972
+    },
+    {
+      "settlementId": "un:2391",
+      "city": "Toulouse",
+      "country": "FR",
+      "firstListedMetroYear": 1993
+    },
+    {
+      "settlementId": "un:5750",
+      "city": "Adana",
+      "country": "TR",
+      "firstListedMetroYear": 2009
+    },
+    {
+      "settlementId": "un:1",
+      "city": "Honolulu",
+      "country": "US",
+      "firstListedMetroYear": 2023
+    },
+    {
+      "settlementId": "un:1162",
+      "city": "Genoa",
+      "country": "IT",
+      "firstListedMetroYear": 1990
+    },
+    {
+      "settlementId": "un:7328",
+      "city": "Atlanta",
+      "country": "US",
+      "firstListedMetroYear": 1979
+    },
+    {
+      "settlementId": "un:5072",
+      "city": "Catania",
+      "country": "IT",
+      "firstListedMetroYear": 1999
+    },
+    {
+      "settlementId": "un:11424",
+      "city": "Taizhou",
+      "country": "CN",
+      "firstListedMetroYear": 2022
     }
   ]
 }

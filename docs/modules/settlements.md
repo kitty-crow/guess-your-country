@@ -1,11 +1,11 @@
 # settlements
 
-The 2025 UN city catalogue supplies ranked population, urban area and density
-for the 500 largest settlements.
+The 2025 UN city catalogue supplies ranked population, urban area, density and population-weighted latitude
+for the 1,600 largest settlements.
 
 - `settlements` contains the official rows, including the UN city identifier
   and ISO country code. `settlementCoverage` contains cumulative population
-  totals for ranks 100, 300 and 500.
+  totals for ranks 100, 300, 500, 1,000 and 1,600.
 - `SettlementProfile` extends CitySeed with a stable candidate ID, country
   code and population. A population of zero marks a manually added candidate
   outside the UN selection.
@@ -15,7 +15,7 @@ for the 500 largest settlements.
 - `settlementTendency(country, questionId)` returns an attenuated,
   population-weighted mean of the urban traits.
 
-Extent and density traits are ±0.35 at the specified thresholds and zero otherwise.
+Extent, density and seasonal daylight traits use ±0.35 at the specified thresholds and zero otherwise. Daylight variation is calculated from latitude and the mean axial tilt (23.44°), with differences of two hours or less and 5.5 hours or more yielding opposing evidence.
 
 [Coverage methodology](../settlement-coverage.md).
 

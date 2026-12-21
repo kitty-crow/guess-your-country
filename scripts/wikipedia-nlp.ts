@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { cachedContent, cachedRevision, readManifest, saveManifest, sha, type CacheEntry, type Manifest } from './corpus-cache.ts';
 import { env, pipeline } from '@huggingface/transformers';
-import { hasFields, readJson, type Json } from '../src/json.ts';
+import { hasFields, type Json } from '../src/json.ts';
+import { wikiQuery } from './wiki-api.ts';
 import type { CorpusTrait } from '../src/corpus.ts';
 
 interface Article { text: string; source: string; year: number; revision: number }
@@ -66,16 +67,6 @@ function toArticle(page: Json, country: string): Article | null {
     const year = Number(timestamp.slice(0, 4));
     if (!Number.isInteger(year)) return null;
     return { text, source: 'https://en.wikipedia.org/w/index.php?oldid=' + id, year, revision: id };
-}
-
-async function wikiQuery(parameters: Record<string, string>): Promise<Json> {
-    const url = new URL('https://en.wikipedia.org/w/api.php');
-    url.search = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', maxlag: '5', ...parameters }).toString();
-    const response = await fetch(url, { headers: { 'User-Agent': 'GuessYourCountry/0.1 (https://github.com/kitty-crow/guess-your-country)' }, signal: AbortSignal.timeout(20000) });
-    if (!response.ok) throw new Error('Wikipedia API returned ' + response.status);
-    const data = await readJson(response);
-    if (hasFields(data) && 'error' in data) throw new Error('Wikipedia API rejected the query');
-    return data;
 }
 
 async function article(title: string, country: string): Promise<Article | null> {
@@ -200,14 +191,14 @@ async function extractorFingerprint(): Promise<string> {
 
 export async function cachedWikipediaEvidence(): Promise<CorpusTrait[]> {
     const extractorSha = await extractorFingerprint();
-    return Object.values(await readManifest()).flatMap(entry => entry.extractorSha === extractorSha ? entry.traits : []);
+    return Object.values(await readManifest(extractorSha)).flatMap(entry => entry.extractorSha === extractorSha ? entry.traits : []);
 }
 
 export async function distilWikipedia(targets: readonly ArticleTarget[]): Promise<CorpusTrait[]> {
     env.cacheDir = '.cache/wikipedia-model';
     const modelPath = process.env.WIKIPEDIA_MODEL_PATH ?? '';
     const extractorSha = await extractorFingerprint();
-    const manifest = await readManifest();
+    const manifest = await readManifest(extractorSha);
     const revisions = await revisionsFor(targets);
     let pending: Promise<Classifier> | null = null;
     const classifier = () => { pending ??= prepareVerified(modelPath); return pending; };

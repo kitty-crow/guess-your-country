@@ -1,6 +1,6 @@
 # Settlement coverage and release criteria
 
-The initial catalogue is the 500 most populous urban centres in the UN DESA
+The catalogue is the 1,600 most populous urban centres in the UN DESA
 World Urbanization Prospects 2025 mid-year city data. These are harmonised
 urban areas rather than administrative municipalities. A town inside one of
 these areas is not automatically a separate city-level label.
@@ -20,6 +20,8 @@ bun scripts/import-settlements.ts /path/to/WUP2025-DB-DEGURBA-Cities-Population-
 | 1 | 1–100 | 100 | 1,041,301,406 | 12.7% |
 | 2 | 101–300 | 300 | 1,570,142,109 | 19.1% |
 | 3 | 301–500 | 500 | 1,829,324,942 | 22.3% |
+| 4 | 501–1,000 | 1,000 | 2,197,884,896 | 26.8% |
+| 5 | 1,001–1,600 | 1,600 | 2,461,053,533 | 30.01% |
 
 The denominator is the UN's rounded 2025 global population of 8.2 billion.
 At least 1,598 urban centres from the same dataset are needed to reach 30%
@@ -28,12 +30,11 @@ smaller towns and rural areas are necessary for 50%.
 
 ## Candidate coverage versus inference
 
-All 500 ranked settlements are candidates, and existing smaller experimental
+All 1,600 ranked settlements are candidates, and existing smaller experimental
 profiles remain available. UN city identifiers are stable within this
-release. The import includes measured population, area and population
-density. Area and density supply weak evidence for two indirect questions.
+release. The import includes measured population, area, density and population-weighted latitude. Area, density and seasonal daylight variation supply weak evidence for three indirect questions.
 The legacy experimental profiles lack survey validation.
-Missing traits are neutral. Country evidence for the 127 countries and territories in this
+Missing traits are neutral. Country evidence for the 150 countries and territories in this
 catalogue is incomplete.
 
 The city scorer abstains when evidence is weak or tied, rather than presenting
@@ -42,7 +43,7 @@ yet be uniquely distinguished from their two weak features alone. Binary split s
 
 ## Research phases
 
-For the top 100 first, then ranks 101–300, then ranks 301–500, add independently
+Across the five phases, add independently
 sourced, time-aware city and country evidence (transport access, climate and
 snow, water and electrical reliability, housing and school arrangements).
 Record data source, year, geographic resolution and coverage for each
