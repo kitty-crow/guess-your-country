@@ -91,3 +91,17 @@ legend { font: 500 1.25rem Georgia, serif; margin-bottom: .5rem; }
     .play h1 { margin-bottom: 1.5rem; }
     .actions > button { flex: 1; text-align: center; }
 }
+
+/* Keep highlighted README command blocks inside the viewport after rotation. */
+.prose pre {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+}
+.prose pre code {
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
