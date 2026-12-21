@@ -1,0 +1,244 @@
+import { getCountries, getStatesOfCountry, getCitiesOfState, type ICity, type IState } from '@countrystatecity/countries-browser';
+import type { ReactNode } from 'react';
+import { render2Frag } from './reactHelpers.tsx';
+import { rankCountries, nextQuestion, canGuess, guessCity, type Place, type Answer, type Rank } from './engine.ts';
+import { limit, type Question } from './questions.ts';
+import type { ModelEvent } from './model.ts';
+import { makeFeedback, sendFeedback } from './feedback.ts';
+
+const root = document.getElementById('game');
+if (!root) throw new Error('Game container missing.');
+const container: HTMLElement = root;
+const base = new URL('../', import.meta.url);
+const worker = new Worker(new URL('./model.ts', import.meta.url), { type: 'module' });
+
+let places: Place[] = [];
+let answers: Answer[] = [];
+let current: Question | null = null;
+let ranks: Rank[] = [];
+let endpoint = '';
+let shown = false;
+let busy = false;
+
+function mount(node: ReactNode): void {
+    container.replaceChildren(render2Frag(node));
+}
+function element<T extends HTMLElement>(id: string, kind: { new(): T }): T {
+    const node = document.getElementById(id);
+    if (!(node instanceof kind)) throw new Error('Missing control: ' + id);
+    return node;
+}
+function click(id: string, handler: () => void): void {
+    element(id, HTMLButtonElement).addEventListener('click', handler);
+}
+
+function progress(label: string, percent: number | null): void {
+    mount(<div role="status"><p>{label}</p><progress aria-label={label} max={100} value={percent ?? undefined}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>);
+}
+function fail(message: string, retry: () => void): void {
+    mount(<><p role="alert" className="error">{message}</p><button id="retry" className="primary">Try again</button></>);
+    click('retry', retry);
+}
+
+async function init(): Promise<void> {
+    progress('Loading countries', null);
+    places = (await getCountries()).map(place => ({ iso2: place.iso2, name: place.name, capital: place.capital }));
+    if (places.length === 0) throw new Error('No countries loaded.');
+    welcome();
+}
+function start(): void {
+    init().catch(() => fail('Could not load the country database. Check your connection.', start));
+}
+
+function welcome(): void {
+    busy = false;
+    shown = false;
+    answers = [];
+    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted">Written answers are interpreted on your device. No answer is sent during play.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
+    click('start', advance);
+}
+
+function advance(): void {
+    ranks = rankCountries(places, answers);
+    current = nextQuestion(ranks, answers);
+    if (!current) {
+        results();
+        return;
+    }
+    if (canGuess(ranks, answers)) {
+        offerGuess();
+        return;
+    }
+    question(current);
+}
+
+function offerGuess(): void {
+    mount(<><p className="progress-label"><span>{answers.length} of {limit} questions</span><span>Ready to guess</span></p><progress max={limit} value={answers.length}/><h2>I have a likely answer.</h2><div className="actions"><button id="reveal" className="primary">Reveal guess</button><button id="continue" className="secondary">Keep asking</button></div></>);
+    click('reveal', results);
+    click('continue', () => { if (current) question(current); });
+}
+
+function accept(value: number): void {
+    if (!current || shown) return;
+    answers.push({ questionId: current.id, value });
+    busy = false;
+    advance();
+}
+
+function question(q: Question, note = ''): void {
+    busy = false;
+    mount(<>
+        <div className="progress-label"><span>Question {answers.length + 1} of {limit}</span><span>{answers.length} answered</span></div>
+        <progress max={limit} value={answers.length} aria-label="Game progress"/>
+        <h2>{q.prompt}</h2>
+        <div className="answer-list">
+            <button id="yes">{q.yes}</button>
+            <button id="no">{q.no}</button>
+            <button id="skip">Not sure / depends</button>
+        </div>
+        <label htmlFor="written">Or write your own answer</label>
+        <textarea id="written" maxLength={500} rows={3} placeholder="Your answer"/>
+        <div className="actions"><button className="primary" id="submit">Submit answer</button><button className="secondary" id="restart">Start over</button></div>
+        {note && <p role="alert" className="error">{note}</p>}
+    </>);
+    click('yes', () => accept(1));
+    click('no', () => accept(0));
+    click('skip', () => accept(.5));
+    click('restart', welcome);
+    click('submit', () => interpret(q));
+}
+
+function interpret(q: Question): void {
+    if (busy) return;
+    const input = element('written', HTMLTextAreaElement).value.trim();
+    if (!input) {
+        element('written', HTMLTextAreaElement).focus();
+        return;
+    }
+    busy = true;
+    progress('Preparing MobileBERT', null);
+    worker.postMessage({ question: q, answer: input });
+}
+
+worker.addEventListener('message', (event: MessageEvent<ModelEvent>) => {
+    if (!busy) return;
+    const message = event.data;
+    if (message.type === 'progress') progress(message.label, message.percent);
+    if (message.type === 'result') confirmAnswer(message.value);
+    if (message.type === 'error') retryAnswer();
+});
+worker.addEventListener('error', retryAnswer);
+
+function retryAnswer(): void {
+    busy = false;
+    if (current) question(current, 'The model could not process that answer. Try again or choose an answer above.');
+}
+
+function confirmAnswer(value: number): void {
+    const q = current;
+    if (!q) return;
+    busy = false;
+    const meaning = value === 1 ? q.yes : value === 0 ? q.no : 'Not sure or depends';
+    mount(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>Did I understand correctly?</h2><p>{meaning}</p><div className="actions"><button id="confirm" className="primary">Yes, continue</button><button id="correct" className="secondary">Change answer</button></div></>);
+    click('confirm', () => accept(value));
+    click('correct', () => question(q));
+}
+
+function results(): void {
+    shown = true;
+    const best = ranks[0];
+    if (!best) return;
+    const evidence = answers.filter(a => a.value !== .5).length;
+    const tied = (ranks[1]?.score ?? 0) >= best.score * .95;
+    const uncertain = evidence < 3 || tied;
+    mount(<>
+        <p className="progress-label">{answers.length} of {limit} questions</p><progress max={limit} value={answers.length}/>
+        <h2>{uncertain ? 'I could not narrow it down confidently.' : 'My guess is ' + best.place.name + '.'}</h2>
+        {!uncertain && <p>City: <strong>{guessCity(best.place, answers)}</strong> <span className="muted">(tentative)</span></p>}
+        <h3>Leading candidates</h3>
+        <ul className="ranks">{ranks.slice(0, 3).map(row => <li key={row.place.iso2}><span>{row.place.name}</span><span>{(row.score * 100).toFixed(1)}%</span></li>)}</ul>
+        <p className="muted">Relative experimental scores, not calibrated probabilities.</p>
+        <div className="actions"><button id="feedback" className="primary">Tell me the answer</button><button id="again" className="secondary">Play again</button></div>
+    </>);
+    click('again', welcome);
+    click('feedback', () => correction());
+}
+
+function correction(): void {
+    mount(<><h2>Where did you grow up?</h2>
+        <form id="correction">
+            <label htmlFor="country">Country</label>
+            <select id="country" required defaultValue=""><option value="">Select a country</option>{places.map(place => <option key={place.iso2} value={place.iso2}>{place.name}</option>)}</select>
+            <div id="location-fields"></div>
+            <label><input type="checkbox" id="consent" disabled={!endpoint}/> Share categorised answers and corrected origin for model improvement</label>
+            <p className="muted">{endpoint ? 'Optional. Written responses are not included.' : 'Feedback upload is not configured. Nothing will be sent.'}</p>
+            <div className="actions"><button className="primary" type="submit">Done</button><button className="secondary" type="button" id="back">Back</button></div>
+            <div id="feedback-status" role="status"></div>
+        </form></>);
+    const country = element('country', HTMLSelectElement);
+    country.addEventListener('change', () => loadStates(country.value));
+    element('correction', HTMLFormElement).addEventListener('submit', event => {
+        event.preventDefault();
+        submitCorrection().catch(() => status('Feedback failed. You may retry without losing your answers.', true));
+    });
+    click('back', results);
+}
+
+function location(node: ReactNode): void {
+    element('location-fields', HTMLDivElement).replaceChildren(render2Frag(node));
+}
+function cityField(cities: readonly ICity[] = []): ReactNode {
+    return <><label htmlFor="city">City or town</label><input id="city" type="text" list="cities" maxLength={120} autoComplete="off"/><datalist id="cities">{cities.map(city => <option key={city.id} value={city.name}/>)}</datalist></>;
+}
+async function states(code: string): Promise<void> {
+    location(<><p>Loading regions…</p><progress aria-label="Loading regions"/></>);
+    const regions = await getStatesOfCountry(code);
+    if (element('country', HTMLSelectElement).value !== code) return;
+    regionOptions(code, regions);
+}
+function loadStates(code: string): void {
+    states(code).catch(() => { if (document.getElementById('location-fields')) location(cityField()); });
+}
+function regionOptions(code: string, regions: readonly IState[]): void {
+    location(<><label htmlFor="region">Region / state (optional)</label><select id="region"><option value="">Select a region</option>{regions.map(region => <option key={region.id} value={region.iso2}>{region.name}</option>)}</select><div id="city-field">{cityField()}</div></>);
+    const region = element('region', HTMLSelectElement);
+    region.addEventListener('change', () => loadCities(code, region.value));
+}
+async function cities(code: string, region: string): Promise<void> {
+    const target = element('city-field', HTMLDivElement);
+    target.replaceChildren(render2Frag(<><p>Loading cities…</p><progress aria-label="Loading cities"/></>));
+    const rows = region ? await getCitiesOfState(code, region) : [];
+    if (!target.isConnected || element('region', HTMLSelectElement).value !== region) return;
+    target.replaceChildren(render2Frag(cityField(rows)));
+}
+function loadCities(code: string, region: string): void {
+    cities(code, region).catch(() => {
+        const target = document.getElementById('city-field');
+        if (target) target.replaceChildren(render2Frag(cityField()));
+    });
+}
+function status(message: string, error = false): void {
+    const target = element('feedback-status', HTMLDivElement);
+    target.replaceChildren(render2Frag(<p className={error ? 'error' : 'muted'}>{message}</p>));
+}
+async function submitCorrection(): Promise<void> {
+    const country = element('country', HTMLSelectElement).value;
+    const city = document.getElementById('city');
+    const name = city instanceof HTMLInputElement ? city.value.trim() : '';
+    const consent = element('consent', HTMLInputElement).checked;
+    if (consent && endpoint) {
+        status('Sending optional feedback…');
+        element('feedback-status', HTMLDivElement).append(render2Frag(<progress aria-label="Sending feedback"/>));
+        await sendFeedback(endpoint, makeFeedback(country, name, answers, ranks));
+    }
+    mount(<><h2>Thanks for playing.</h2><p>{consent && endpoint ? 'Your feedback was sent.' : 'No feedback was uploaded.'}</p><button id="again" className="primary">Play again</button></>);
+    click('again', welcome);
+}
+async function loadConfig(): Promise<void> {
+    const response = await fetch(new URL('feedback.json', base));
+    if (!response.ok) return;
+    const config: { endpoint: string | null } = await response.json();
+    endpoint = typeof config.endpoint === 'string' && config.endpoint.startsWith('https://') ? config.endpoint : '';
+}
+loadConfig().catch(() => { endpoint = ''; });
+start();

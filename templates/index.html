@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="Guess where you grew up in twenty questions.">
+  <title>Guess Your Country</title>
+  <!-- pages:head -->
+  <link rel="stylesheet" href="/guess-your-country/styles/site.css">
+</head>
+<body class="pages-body">
+  <a class="pages-skip" href="#content">Skip to content</a>
+  <header class="pages-header" data-pages-header>
+    <div class="pages-header__inner">
+      <a class="pages-brand" href="/guess-your-country/">Guess Your Country</a>
+      <nav class="pages-nav" aria-label="Primary navigation">
+        <a href="/guess-your-country/" aria-current="page">Play</a>
+        <a href="/guess-your-country/about/">About</a>
+        <a href="/guess-your-country/readme/">README</a>
+      </nav>
+      <button class="pages-theme" type="button" data-theme-toggle aria-label="Change colour theme" aria-pressed="false">
+        <span class="pages-theme__track" aria-hidden="true"><span class="pages-theme__thumb"></span></span>
+        <span data-theme-label aria-hidden="true">☀️</span>
+      </button>
+    </div>
+  </header>
+  <main id="content" class="pages-main"><section class="play"><h1>Where did you grow up?</h1><div id="game" aria-live="polite"><p>Loading the game…</p><progress aria-label="Loading game"></progress></div><noscript>This game needs JavaScript to run the local model.</noscript></section></main>
+  <footer class="pages-footer">
+    <span>By <a href="https://kittycrow.dev">Kitty Crow</a> · <span data-version>v…</span></span>
+    <span data-pages-footer-links><a href="https://github.com/kitty-crow/guess-your-country">GitHub</a> · <a href="/guess-your-country/about/">Privacy &amp; data</a></span>
+  </footer>
+  <script type="module" src="/guess-your-country/dist/app.js"></script>
+  <!-- pages:body -->
+</body>
+</html>

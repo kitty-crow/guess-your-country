@@ -1,0 +1,56 @@
+import { definePages } from "./vendor/pages/src/index.ts";
+
+export default definePages({
+  source: ".",
+  copySource: false,
+  out: "site",
+  assets: "assets/pages",
+  pages: [
+    { from: "templates/index.html", route: "/" },
+    { from: "templates/about.html", route: "/about/", legacy: ["about.html"] },
+    { from: "templates/readme.html", route: "/readme/", legacy: ["readme.html"] },
+    { from: "templates/404.html", route: "/404.html", keepSource: true }
+  ],
+  copy: [
+    { from: "version.json", to: "version.json" },
+    { from: "dist", to: "dist" },
+    { from: "styles", to: "styles" },
+    { from: "feedback.json", to: "feedback.json" }
+  ],
+  css: {
+    files: [
+      "tokens.css",
+      "base.css",
+      "type.css",
+      "shell.css",
+      "nav.css",
+      "theme.css",
+      "panel.css",
+      "field.css",
+      "button.css",
+      "footer.css",
+      "kofi.css",
+      "markdown.css",
+      "util.css",
+      "responsive.css"
+    ]
+  },
+  runtime: {
+    base: "/guess-your-country/",
+    theme: {
+      key: "guess-your-country.theme",
+      colours: {
+        light: "#f5f6f8",
+        dark: "#11131a"
+      }
+    },
+    kofi: { user: "kittycrow", header: "[data-pages-header]", footer: "[data-pages-footer-links]", footerText: "Buy me a coffee", desktopText: "Ko-fi" },
+    version: {
+      file: "version.json"
+    },
+    readme: {
+      owner: "kitty-crow",
+      repo: "guess-your-country"
+    }
+  }
+});
