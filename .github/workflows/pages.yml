@@ -20,7 +20,7 @@ jobs:
     runs-on: [self-hosted, Windows, kittywin]
     defaults:
       run:
-        shell: powershell
+        shell: cmd
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,30 +28,21 @@ jobs:
           token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
       - name: Verify locally installed Node.js, Bun and npm
         run: |
-          $nodeDir = Join-Path $env:LOCALAPPDATA 'pi-node\current'
-          $bunDir = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links'
-          if (Test-Path (Join-Path $nodeDir 'node.exe')) {
-            $env:Path = "$nodeDir;$env:Path"
-            $nodeDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          }
-          if (Test-Path (Join-Path $bunDir 'bun.exe')) {
-            $env:Path = "$bunDir;$env:Path"
-            $bunDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          }
-          $node = Get-Command node.exe -ErrorAction Stop
-          $bun = Get-Command bun.exe -ErrorAction Stop
-          $npm = Get-Command npm.cmd -ErrorAction Stop
-          $nodeVersion = & $node.Source --version
-          if ($LASTEXITCODE -ne 0) { throw 'Node.js failed to start' }
-          $bunVersion = & $bun.Source --version
-          if ($LASTEXITCODE -ne 0) { throw 'Bun failed to start' }
-          $npmVersion = & $npm.Source --version
-          if ($LASTEXITCODE -ne 0) { throw 'npm.cmd failed to start' }
-          Write-Host "Node.js $nodeVersion ($($node.Source))"
-          Write-Host "Bun $bunVersion ($($bun.Source))"
-          Write-Host "npm $npmVersion ($($npm.Source))"
-          if ([version]$nodeVersion.TrimStart('v') -lt [version]'22.18.0') { throw 'Node.js 22.18.0 or newer is required' }
-          if ([version]$bunVersion -lt [version]'1.3.14') { throw 'Bun 1.3.14 or newer is required' }
+          if exist "%LOCALAPPDATA%\pi-node\current\node.exe" (
+            set "PATH=%LOCALAPPDATA%\pi-node\current;%PATH%"
+            >>"%GITHUB_PATH%" echo %LOCALAPPDATA%\pi-node\current
+          )
+          if exist "%LOCALAPPDATA%\Microsoft\WinGet\Links\bun.exe" (
+            set "PATH=%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"
+            >>"%GITHUB_PATH%" echo %LOCALAPPDATA%\Microsoft\WinGet\Links
+          )
+          where.exe node.exe || exit /b 1
+          where.exe bun.exe || exit /b 1
+          where.exe npm.cmd || exit /b 1
+          node.exe --version || exit /b 1
+          bun.exe --version || exit /b 1
+          call npm.cmd --version || exit /b 1
+          bun.exe -e "const nodeVersion = Bun.spawnSync(['node.exe', '--version']).stdout.toString().trim().replace(/^v/, ''); if (!Bun.semver.satisfies(nodeVersion, '>=22.18.0') || !Bun.semver.satisfies(Bun.version, '>=1.3.14')) throw new Error('Node.js >=22.18.0 and Bun >=1.3.14 are required');" || exit /b 1
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun test
