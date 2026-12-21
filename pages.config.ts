@@ -15,7 +15,9 @@ export default definePages({
     { from: "version.json", to: "version.json" },
     { from: "dist", to: "dist" },
     { from: "styles", to: "styles" },
-    { from: "feedback.json", to: "feedback.json" }
+    { from: "feedback.json", to: "feedback.json" },
+    { from: "vendor/countrystatecity/src/countries-browser/data", to: "geography" },
+    { from: "vendor/countrystatecity/LICENSE-DATA.md", to: "geography/LICENSE-DATA.md" }
   ],
   css: {
     files: [

@@ -1,4 +1,4 @@
-import { getCountries, getStatesOfCountry, getCitiesOfState, type ICity, type IState } from '@countrystatecity/countries-browser';
+import { getCountries, getStatesOfCountry, getCitiesOfState, type ICity, type IState } from './geography.ts';
 import type { ReactNode } from 'react';
 import { render2Frag } from './reactHelpers.tsx';
 import { rankCountries, nextQuestion, canGuess, guessCity, type Place, type Answer, type Rank } from './engine.ts';

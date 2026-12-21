@@ -16,13 +16,13 @@ bun vendor/pages/src/serve.ts site
 
 ## How it works
 
-CountryStateCity supplies the worldwide country index and region-by-region city lists. An incomplete set of experimental country tendencies is used to update relative scores; the next question maximises disagreement among the remaining candidates. No country is excluded by missing seed data. The model classifies answers, not nationality. City estimates use a small city-profile bank or the capital as a baseline, so city-level accuracy is limited. Neither the seed tendencies nor the displayed scores are empirically calibrated.
+A pinned CountryStateCity submodule supplies the worldwide country index and region-by-region city lists, copied to the Pages artefact. An incomplete set of experimental country tendencies is used to update relative scores; the next question maximises disagreement among the remaining candidates. No country is excluded by missing seed data. The model classifies answers, not nationality. City estimates use a small city-profile bank or the capital as a baseline, so city-level accuracy is limited. Neither the seed tendencies nor the displayed scores are empirically calibrated.
 
 MobileBERT is loaded in a dedicated browser worker on the first written response. The quantised weights are downloaded from Hugging Face and cached by the browser. Multiple-choice play does not require the model.
 
 ## Deployment
 
-The workflow builds JavaScript artefacts from strict TypeScript, compiles HTML from `templates/` with the pinned Pages submodule, checks and deploys the resulting `site/` artefact. Select GitHub Actions as the Pages source in repository settings. Private submodules may require a repository Actions secret called `SUBMODULE_TOKEN` with read access to both.
+The workflow builds JavaScript artefacts from strict TypeScript, compiles HTML from `templates/` with the pinned Pages submodule, checks and deploys the resulting `site/` artefact. Select GitHub Actions as the Pages source in repository settings. Private submodules may require a repository Actions secret called `SUBMODULE_TOKEN` with read access to all submodules.
 
 Code Guards is pinned in `vendor/code-guards` and runs all guards with strict mode, tests included and progress enabled.
 

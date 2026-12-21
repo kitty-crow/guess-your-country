@@ -4,3 +4,6 @@
 [submodule "vendor/code-guards"]
 	path = vendor/code-guards
 	url = https://github.com/kitty-crow/code-guards.git
+[submodule "vendor/countrystatecity"]
+	path = vendor/countrystatecity
+	url = https://github.com/kitty-crow/countrystatecity.git
