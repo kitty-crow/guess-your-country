@@ -27,9 +27,13 @@ async function analyse(request: ModelRequest): Promise<void> {
     send({ type: 'progress', label: 'Interpreting answer', percent: null });
     const labels = [request.question.yes, request.question.no, 'The answer is unclear, mixed or unknown'];
     const result = await classify(request.question.prompt + ' Answer: ' + request.answer, labels, { hypothesis_template: '{}' });
-    const first = Array.isArray(result) ? result[0] : result;
-    const label = first?.labels[0];
-    const confidence = first?.scores[0] ?? 0;
+    const first = Array.isArray(result) ? (result[0] ?? null) : result;
+    if (first === null) {
+        send({ type: 'result', value: .5 });
+        return;
+    }
+    const label = first.labels[0] ?? '';
+    const confidence = first.scores[0] ?? 0;
     const value = confidence < .55 ? .5 : label === request.question.yes ? 1 : label === request.question.no ? 0 : .5;
     send({ type: 'result', value });
 }

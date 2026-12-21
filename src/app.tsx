@@ -1,9 +1,9 @@
 import { getCountries, getStatesOfCountry, getCitiesOfState, type ICity, type IState } from './geography.ts';
-import type { ReactNode } from 'react';
-import { render2Frag } from './reactHelpers.tsx';
-import { rankCountries, nextQuestion, canGuess, guessCity, type Place, type Answer, type Rank } from './engine.ts';
+import { render2Frag, type Markup } from './reactHelpers.tsx';
+import { rankCountries, nextQuestion, canGuess, guessCity, rankScore, type Place, type Answer, type Rank } from './engine.ts';
 import { limit, type Question } from './questions.ts';
 import type { ModelEvent } from './model.ts';
+import { readJson, hasFields } from './json.ts';
 import { makeFeedback, sendFeedback } from './feedback.ts';
 
 const root = document.getElementById('game');
@@ -20,7 +20,7 @@ let endpoint = '';
 let shown = false;
 let busy = false;
 
-function mount(node: ReactNode): void {
+function mount(node: Markup): void {
     container.replaceChildren(render2Frag(node));
 }
 function element<T extends HTMLElement>(id: string, kind: { new(): T }): T {
@@ -33,7 +33,7 @@ function click(id: string, handler: () => void): void {
 }
 
 function progress(label: string, percent: number | null): void {
-    mount(<div role="status"><p>{label}</p><progress aria-label={label} max={100} value={percent ?? undefined}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>);
+    mount(<div role="status"><p>{label}</p><progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>);
 }
 function fail(message: string, retry: () => void): void {
     mount(<><p role="alert" className="error">{message}</p><button id="retry" className="primary">Try again</button></>);
@@ -146,10 +146,10 @@ function confirmAnswer(value: number): void {
 
 function results(): void {
     shown = true;
-    const best = ranks[0];
+    const best = ranks[0] ?? null;
     if (!best) return;
     const evidence = answers.filter(a => a.value !== .5).length;
-    const tied = (ranks[1]?.score ?? 0) >= best.score * .95;
+    const tied = rankScore(ranks, 1) >= best.score * .95;
     const uncertain = evidence < 3 || tied;
     mount(<>
         <p className="progress-label">{answers.length} of {limit} questions</p><progress max={limit} value={answers.length}/>
@@ -184,10 +184,10 @@ function correction(): void {
     click('back', results);
 }
 
-function location(node: ReactNode): void {
+function location(node: Markup): void {
     element('location-fields', HTMLDivElement).replaceChildren(render2Frag(node));
 }
-function cityField(cities: readonly ICity[] = []): ReactNode {
+function cityField(cities: readonly ICity[] = []): Markup {
     return <><label htmlFor="city">City or town</label><input id="city" type="text" list="cities" maxLength={120} autoComplete="off"/><datalist id="cities">{cities.map(city => <option key={city.id} value={city.name}/>)}</datalist></>;
 }
 async function states(code: string): Promise<void> {
@@ -237,8 +237,10 @@ async function submitCorrection(): Promise<void> {
 async function loadConfig(): Promise<void> {
     const response = await fetch(new URL('feedback.json', base));
     if (!response.ok) return;
-    const config: { endpoint: string | null } = await response.json();
-    endpoint = typeof config.endpoint === 'string' && config.endpoint.startsWith('https://') ? config.endpoint : '';
+    const config = await readJson(response);
+    if (!hasFields(config)) return;
+    const url = config.endpoint ?? '';
+    endpoint = typeof url === 'string' && url.startsWith('https://') ? url : '';
 }
 loadConfig().catch(() => { endpoint = ''; });
 start();

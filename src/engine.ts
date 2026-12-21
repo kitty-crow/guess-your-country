@@ -16,7 +16,8 @@ export interface Rank {
 }
 
 function tendency(code: string, questionId: string): number {
-    const sign = countrySeeds[code]?.[questionId];
+    const traits = countrySeeds[code] ?? {};
+    const sign = traits[questionId] ?? 0;
     if (sign === 1) return .79;
     if (sign === -1) return .21;
     return .5;
@@ -41,13 +42,14 @@ export function nextQuestion(ranks: readonly Rank[], answers: readonly Answer[])
         const mean = ranks.reduce((sum, row) => sum + row.score * tendency(row.place.iso2, q.id), 0);
         return { q, gain: ranks.reduce((sum, row) => sum + row.score * (tendency(row.place.iso2, q.id) - mean) ** 2, 0) };
     });
-    return weighted.sort((a, b) => b.gain - a.gain)[0]?.q ?? null;
+    const best = weighted.sort((a, b) => b.gain - a.gain)[0] ?? null;
+    return best === null ? null : best.q;
 }
 
 export function canGuess(ranks: readonly Rank[], answers: readonly Answer[]): boolean {
     const decisive = answers.filter(a => a.value !== .5).length;
-    const first = ranks[0]?.score ?? 0;
-    const second = ranks[1]?.score ?? 0;
+    const first = rankScore(ranks, 0);
+    const second = rankScore(ranks, 1);
     return decisive >= 7 && first >= .65 && first > second * 3;
 }
 
@@ -57,7 +59,12 @@ export function guessCity(place: Place, answers: readonly Answer[]): string {
         name: city.name,
         score: answers.reduce((sum, answer) => sum + (city.traits[answer.questionId] ?? 0) * (answer.value * 2 - 1), 0)
     })).sort((a, b) => b.score - a.score);
-    const best = ranked[0];
-    if (best && best.score > 0) return best.name;
+    const best = ranked[0] ?? null;
+    if (best !== null && best.score > 0) return best.name;
     return place.capital || 'Not enough evidence';
+}
+
+export function rankScore(ranks: readonly Rank[], index: number): number {
+    const row = ranks[index] ?? null;
+    return row === null ? 0 : row.score;
 }

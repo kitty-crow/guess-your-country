@@ -1,23 +1,25 @@
-import type { ReactNode } from "react";
+import type { ReactElement, JSXElementConstructor } from "react";
+
+export type Markup = ReactElement<object, string | JSXElementConstructor<object>>;
 import { renderToStaticMarkup } from "react-dom/server";
 
 /**
  * Renders TSX into a static HTML string.
  *
- * @param {ReactNode} node
+ * @param {Markup} node
  * @returns {string}
  */
-export function render2Mkup(node: ReactNode): string {
+export function render2Mkup(node: Markup): string {
     return renderToStaticMarkup(<>{node}</>);
 }
 
 /**
  * Renders TSX into a DocumentFragment.
  *
- * @param {ReactNode} node
+ * @param {Markup} node
  * @returns {DocumentFragment}
  */
-export function render2Frag(node: ReactNode): DocumentFragment {
+export function render2Frag(node: Markup): DocumentFragment {
     const template = document.createElement("template");
     template.innerHTML = render2Mkup(node);
     return template.content.cloneNode(true) as DocumentFragment;
