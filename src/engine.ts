@@ -79,9 +79,11 @@ export function rankCities(place: Place, answers: readonly Answer[]): CityRank[]
 }
 
 export function guessCity(place: Place, answers: readonly Answer[]): string {
-    const [best, next] = rankCities(place, answers);
+    const ranks = rankCities(place, answers);
+    const best = ranks[0] ?? null;
+    const next = ranks[1] ?? null;
     // A population-only or tied result is not a meaningful city guess.
-    if (!best || best.score < 1 || (next && best.score - next.score < .5)) return 'Not enough evidence';
+    if (best === null || best.score < 1 || (next !== null && best.score - next.score < .5)) return 'Not enough evidence';
     return best.city.name;
 }
 

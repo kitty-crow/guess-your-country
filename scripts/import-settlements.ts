@@ -1,5 +1,5 @@
 import { createReadStream } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { createHash } from 'node:crypto';
@@ -23,8 +23,8 @@ function csvFields(line: string): string[] {
 }
 
 function field(fields: readonly string[], columns: readonly string[], name: string): string {
-    const value = fields[columns.indexOf(name)];
-    if (value === undefined) throw new Error('Missing UN column: ' + name);
+    const value = fields[columns.indexOf(name)] ?? null;
+    if (value === null) throw new Error('Missing UN column: ' + name);
     return value;
 }
 
@@ -43,9 +43,7 @@ function parseSettlement(fields: readonly string[], columns: readonly string[]):
 }
 
 async function checksum(path: string): Promise<string> {
-    const hash = createHash('sha256');
-    for await (const chunk of createReadStream(path)) hash.update(chunk);
-    return hash.digest('hex');
+    return createHash('sha256').update(await readFile(path)).digest('hex');
 }
 
 async function readSettlements(path: string): Promise<Settlement[]> {
@@ -67,7 +65,7 @@ function coverage(rows: readonly Settlement[], count: number) {
     return { count, population, worldShare: population / worldPopulation };
 }
 
-const path = process.argv[2];
+const path = process.argv[2] ?? null;
 if (!path) throw new Error('Usage: bun scripts/import-settlements.ts <UN WUP 2025 city CSV.gz>');
 if (await checksum(path) !== expectedSha) throw new Error('Dataset checksum does not match the pinned source.');
 const rows = await readSettlements(path);

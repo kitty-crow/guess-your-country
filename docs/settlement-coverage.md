@@ -31,9 +31,8 @@ smaller towns and rural areas are necessary for 50%.
 All 500 ranked settlements are candidates, and existing smaller experimental
 profiles remain available. UN city identifiers are stable within this
 release. The import includes measured population, area and population
-density. Area and density supply only weak evidence for two indirect
-questions; city traits are not invented from nationality, population size or
-regional stereotypes. Existing experimental traits have not been validated.
+density. Area and density supply weak evidence for two indirect questions.
+The legacy experimental profiles lack survey validation.
 Missing traits are neutral. Country-level aggregation of these two
 observations is deliberately attenuated to avoid treating all inhabitants
 as urban. Country evidence for the 127 countries and territories in this
@@ -41,8 +40,7 @@ catalogue is incomplete.
 
 The city scorer abstains when evidence is weak or tied, rather than presenting
 a capital or the largest city as an inferred result. Most new cities cannot
-yet be uniquely distinguished from their two weak features alone. The adaptive
-question policy also considers within-country variation.
+yet be uniquely distinguished from their two weak features alone. Question selection weights variation among cities by the country score squared.
 
 ## Research phases
 
@@ -76,7 +74,7 @@ Each JSON array member has the following fields:
 }
 ```
 
-This is an input shape, not a test participant. Answers must be the actual
+Answers must be the actual
 categorised choices from a played session, in order. Use agreed settlement
 labels or aliases, including people outside the catalogue, and do not drop
 hard cases or shorten labels to the predicted city. The evaluator reports
@@ -92,10 +90,8 @@ bun scripts/evaluate.ts /path/to/held-out-labels.json --release
 
 The release-mode command fails unless catalogue share is at least 30%, the
 effective sample size is at least 300, and the estimated lower 95% bound on
-joint accuracy is at least 30%. The stretch target is 50%. A pass does not
-certify representative sampling; review the sampling protocol separately.
+joint accuracy is at least 30%. The stretch target is 50%. Review the sampling protocol separately.
 Country-only performance is reported separately and must not be confused
 with exact city accuracy.
 
-This is an experimental development branch; do not publish it as a
-validated release before the release criteria have been met.
+Keep the development branch unpublished until the release criteria are met.

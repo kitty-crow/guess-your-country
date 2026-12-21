@@ -25,19 +25,20 @@ function urbanTraits(row: typeof settlements[number]): Readonly<Record<string, n
 }
 
 export function cityNameKey(name: string): string {
-    const alias = name.match(/\(([^)]+)\)$/)?.[1] ?? name;
+    const parts = name.match(/\(([^)]+)\)$/) ?? [];
+    const alias = parts[1] ?? name;
     return alias.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 }
 
 function officialProfile(row: typeof settlements[number]): SettlementProfile {
     const seeds = citySeeds[row.country] ?? [];
-    const seed = seeds.find(city => cityNameKey(city.name) === cityNameKey(row.name));
+    const seed = seeds.find(city => cityNameKey(city.name) === cityNameKey(row.name)) ?? null;
     return {
         id: 'un:' + row.id,
-        name: seed?.name ?? row.name,
+        name: seed === null ? row.name : seed.name,
         country: row.country,
         population: row.population,
-        traits: { ...urbanTraits(row), ...seed?.traits }
+        traits: { ...urbanTraits(row), ...(seed === null ? {} : seed.traits) }
     };
 }
 

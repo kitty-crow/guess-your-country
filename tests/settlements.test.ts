@@ -6,9 +6,9 @@ import { evaluate } from '../src/evaluation.ts';
 test('UN settlement catalogue has 500 unique entries in population order', () => {
     expect(settlements.length).toBe(500);
     expect(new Set(settlements.map(city => city.id)).size).toBe(500);
-    expect(settlements.every((city, index) => city.population <= (settlements[index - 1]?.population ?? Infinity))).toBe(true);
+    expect(settlements.every((city, index) => city.population <= (settlements[index - 1] ?? city).population)).toBe(true);
     expect(settlementCoverage.map(phase => phase.count)).toEqual([100, 300, 500]);
-    expect(settlementCoverage[2]?.population).toBe(settlements.reduce((sum, city) => sum + city.population, 0));
+    expect((settlementCoverage[2] ?? { population: 0 }).population).toBe(settlements.reduce((sum, city) => sum + city.population, 0));
 });
 
 test('all 500 settlements participate in ranking and aliases are not duplicate candidates', () => {

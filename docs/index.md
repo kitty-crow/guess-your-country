@@ -9,3 +9,6 @@
 - [reactHelpers](modules/reactHelpers.md)
 - [geography](modules/geography.md)
 - [json](modules/json.md)
+- [settlements](modules/settlements.md)
+- [evaluation](modules/evaluation.md)
+- [Settlement coverage and release criteria](settlement-coverage.md)

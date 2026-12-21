@@ -16,7 +16,7 @@ bun vendor/pages/src/serve.ts site
 
 ## How it works
 
-A pinned CountryStateCity submodule supplies the worldwide country index and region-by-region city lists, copied to the Pages artefact. An incomplete set of experimental country tendencies is used to update relative scores; the next question maximises disagreement among the remaining candidates. No country is excluded by missing seed data. The model classifies answers, not nationality. City estimates use a small city-profile bank or the capital as a baseline, so city-level accuracy is limited. Neither the seed tendencies nor the displayed scores are empirically calibrated.
+A pinned CountryStateCity submodule supplies the worldwide country index and region-by-region city lists, copied to the Pages artefact. Experimental country tendencies update relative scores. Question selection considers weighted country and city variation. Missing evidence is neutral. The UN WUP 2025 catalogue adds 500 settlement candidates and weak urban extent and density traits; a city guess requires sufficient separated evidence. See [coverage and release criteria](docs/settlement-coverage.md) for the labelled evaluation command and remaining research.
 
 MobileBERT is loaded in a dedicated browser worker on the first written response. The quantised weights are downloaded from Hugging Face and cached by the browser. The ONNX WebAssembly runtime is served from the Pages artefact. Multiple-choice play does not require the model.
 
