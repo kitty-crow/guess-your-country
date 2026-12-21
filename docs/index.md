@@ -4,6 +4,8 @@
 - [profiles](modules/profiles.md)
 - [engine](modules/engine.md)
 - [model](modules/model.md)
+- [evidence](modules/evidence.md)
+- [questionWording](modules/questionWording.md)
 - [feedback](modules/feedback.md)
 - [app](modules/app.md)
 - [reactHelpers](modules/reactHelpers.md)

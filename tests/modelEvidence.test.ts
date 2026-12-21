@@ -1,0 +1,26 @@
+import { expect, test } from 'bun:test';
+import { interpretEvidence } from '../src/evidence.ts';
+import { eligibleWording, fallbackWording, wordingPrompt } from '../src/questionWording.ts';
+import { questions } from '../src/questions.ts';
+
+test('all answer types use model evidence rather than fixed choice weights', () => {
+    expect(interpretEvidence(.85, .15, 'yes').value).toBeCloseTo(.85);
+    expect(interpretEvidence(.15, .85, 'no').value).toBeCloseTo(.15);
+    expect(interpretEvidence(.85, .15, 'no').value).toBe(.5);
+    expect(interpretEvidence(.85, .15, 'skip').value).toBe(.5);
+    expect(interpretEvidence(.56, .44, 'written').value).toBe(.5);
+});
+
+test('question wording rejects direct origin cues or multiple questions', () => {
+    expect(eligibleWording('Did people normally drink tap water?', ['Japan'])).toBe(true);
+    expect(eligibleWording('Did people in Japan drink tap water?', ['Japan'])).toBe(false);
+    expect(eligibleWording('What country were you born in?', [])).toBe(false);
+    expect(eligibleWording('Did people drink tap water? Was it cold?', [])).toBe(false);
+});
+
+test('fallback varies wording without altering the selected trait', () => {
+    const q = questions[0] ?? null;
+    if (q === null) throw new Error('Missing question');
+    expect(fallbackWording(q, 0) === fallbackWording(q, .9)).toBe(false);
+    expect(wordingPrompt(q)).toContain(q.prompt);
+});

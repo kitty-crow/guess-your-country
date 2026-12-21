@@ -1,6 +1,6 @@
 # Guess Your Country
 
-A browser game that asks up to twenty indirect questions about where a player grew up. Players can choose an answer or write a short response. An on-device MobileBERT MNLI model interprets free-text answers and asks the player to confirm the interpretation.
+A browser game that asks up to twenty indirect questions about where a player grew up. Players can choose an answer or write a short response. On-device MobileBERT MNLI checks every answer, including multiple choice. FLAN-T5 Small generates variable questions.
 
 ## Run locally
 
@@ -16,9 +16,11 @@ bun vendor/pages/src/serve.ts site
 
 ## How it works
 
-A pinned CountryStateCity submodule supplies the worldwide country index and region-by-region city lists, copied to the Pages artefact. Experimental country tendencies update relative scores. Question selection considers weighted country and city variation. Missing evidence is neutral. The UN WUP 2025 catalogue adds 500 settlement candidates and weak urban extent and density traits; a city guess requires sufficient separated evidence. See [coverage and release criteria](docs/settlement-coverage.md) for the labelled evaluation command and remaining research.
+CountryStateCity supplies the country and city index. The UN WUP 2025 catalogue adds the 500 largest urban centres, with weak urban extent and density traits. The ranker maintains a joint distribution over country and settlement hypotheses, including a country-only candidate for unprofiled settlements. Each question is a probabilistic binary split; the next trait maximises expected information gain. MobileBERT measures support for both branches and updates the distribution. The visible evidence summary reports the actual change in geographical profile support.
 
-MobileBERT is loaded in a dedicated browser worker on the first written response. The quantised weights are downloaded from Hugging Face and cached by the browser. The ONNX WebAssembly runtime is served from the Pages artefact. Multiple-choice play does not require the model.
+FLAN-T5 Small samples a question about the selected trait. The worker checks the wording for direct origin cues and tests semantic consistency in both directions with MobileBERT. Rejected wording or generation failures use a variable phrasing of the original question. Both quantised models are downloaded from Hugging Face, cached by the browser and executed on a dedicated WASM worker.
+
+[Coverage and release criteria](docs/settlement-coverage.md) describes the labelled evaluation. The profiles and scores remain experimental.
 
 ## Deployment
 
@@ -36,10 +38,10 @@ bun run guards
 
 ## Optional feedback
 
-Set an HTTPS endpoint in `feedback.json` to enable an unchecked opt-in control. POST requests use JSON with schema version, app version, question IDs and discrete answers, three guesses, and the voluntarily supplied correct country code and city. No raw answer, precise address, cookies or account identifier is sent. The server must allow the Pages origin through CORS, validate and rate-limit payloads, and support deletion and retention policies. Nothing is uploaded if no endpoint is configured or consent is unchecked. Collected labels can be used to estimate question likelihoods and expand city profiles; retraining is not automatic.
+Set an HTTPS endpoint in `feedback.json` to enable an unchecked opt-in control. POST requests use JSON with schema version, app version, question IDs and numeric model-derived evidence scores, three guesses, and the voluntarily supplied correct country code and city. No raw answer, precise address, cookies or account identifier is sent. The server must allow the Pages origin through CORS, validate and rate-limit payloads, and support deletion and retention policies. Nothing is uploaded if no endpoint is configured or consent is unchecked. Collected labels can be used to estimate question likelihoods and expand city profiles; retraining is not automatic.
 
 ## Data and licences
 
-Geographic data: [CountryStateCity](https://github.com/kitty-crow/countrystatecity), ODbL-1.0 © dr5hn. Model: [MobileBERT MNLI ONNX](https://huggingface.co/Xenova/mobilebert-uncased-mnli). Static React rendering helpers are sourced from [kittycrypto-gg/website](https://github.com/kittycrypto-gg/website).
+Geographic data: [CountryStateCity](https://github.com/kitty-crow/countrystatecity), ODbL-1.0 © dr5hn. Models: [MobileBERT MNLI ONNX](https://huggingface.co/Xenova/mobilebert-uncased-mnli) and [FLAN-T5 Small ONNX](https://huggingface.co/Xenova/flan-t5-small). Static React rendering helpers are sourced from [kittycrypto-gg/website](https://github.com/kittycrypto-gg/website).
 
 See [module documentation](docs/index.md).

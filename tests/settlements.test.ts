@@ -17,12 +17,12 @@ test('all 500 settlements participate in ranking and aliases are not duplicate c
     expect(profiles.filter(city => city.id.startsWith('un:')).length).toBe(500);
     expect(settlementProfiles('JP').filter(city => city.name === 'Tokyo').length).toBe(1);
     expect(settlementProfiles('MX').some(city => city.name === 'Texcoco')).toBe(true);
-    const ranks = rankCities({ iso2: 'ID', name: 'Indonesia', capital: 'Jakarta' }, [{ questionId: 'urbanextent', value: 1 }]);
+    const ranks = rankCities({ iso2: 'ID', name: 'Indonesia', capital: 'Jakarta', region: '' }, [{ questionId: 'urbanextent', value: 1 }]);
     expect(ranks.some(rank => rank.city.name === 'Jakarta' && rank.score > 0)).toBe(true);
 });
 
 test('evaluation counts abstention as incorrect, not a successful guess', () => {
-    const places = [{ iso2: 'JP', name: 'Japan', capital: 'Tokyo' }];
+    const places = [{ iso2: 'JP', name: 'Japan', capital: 'Tokyo', region: '' }];
     const report = evaluate(places, [{ country: 'JP', city: 'Tokyo', answers: [], weight: 1 }]);
     expect(report.countryAndCityTopOne).toBe(0);
     expect(report.countryAbstention).toBe(1);

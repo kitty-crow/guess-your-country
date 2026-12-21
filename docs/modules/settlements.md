@@ -17,4 +17,4 @@ for the 500 largest settlements.
 
 Extent and density traits are ±0.35 at the specified thresholds and zero otherwise.
 
-Side effects: none. See [coverage methodology](../settlement-coverage.md).
+[Coverage methodology](../settlement-coverage.md).

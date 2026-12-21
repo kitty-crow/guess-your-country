@@ -33,14 +33,12 @@ profiles remain available. UN city identifiers are stable within this
 release. The import includes measured population, area and population
 density. Area and density supply weak evidence for two indirect questions.
 The legacy experimental profiles lack survey validation.
-Missing traits are neutral. Country-level aggregation of these two
-observations is deliberately attenuated to avoid treating all inhabitants
-as urban. Country evidence for the 127 countries and territories in this
+Missing traits are neutral. Country evidence for the 127 countries and territories in this
 catalogue is incomplete.
 
 The city scorer abstains when evidence is weak or tied, rather than presenting
 a capital or the largest city as an inferred result. Most new cities cannot
-yet be uniquely distinguished from their two weak features alone. Question selection weights variation among cities by the country score squared.
+yet be uniquely distinguished from their two weak features alone. Binary split selection maximises expected information gain over joint country and settlement candidates.
 
 ## Research phases
 
@@ -75,7 +73,7 @@ Each JSON array member has the following fields:
 ```
 
 Answers must be the actual
-categorised choices from a played session, in order. Use agreed settlement
+model-derived evidence scores from a played session, in order. Use agreed settlement
 labels or aliases, including people outside the catalogue, and do not drop
 hard cases or shorten labels to the predicted city. The evaluator reports
 weighted country top-1, country top-3, exact joint country/city top-1 and
@@ -95,5 +93,3 @@ Release mode exits nonzero below any threshold:
 - Lower 95% bound on joint accuracy: 30% (stretch target: 50%).
 
 Review the sampling protocol before interpreting the confidence interval.
-
-

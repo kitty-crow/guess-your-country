@@ -11,7 +11,7 @@ export interface EvaluationCase {
 function outcome(places: readonly Place[], record: EvaluationCase) {
     const ranks = rankCountries(places, record.answers);
     const best = ranks[0] ?? null;
-    const evidence = record.answers.filter(answer => answer.value !== .5).length;
+    const evidence = record.answers.filter(answer => Math.abs(answer.value - .5) >= .1).length;
     const abstained = best === null || evidence < 3 || rankScore(ranks, 1) >= best.score * .95;
     const countryCorrect = !abstained && best !== null && best.place.iso2 === record.country;
     const city = countryCorrect && best !== null ? guessCity(best.place, record.answers) : '';

@@ -1,7 +1,16 @@
 # model
 
-Dedicated worker using quantised MobileBERT MNLI for answer interpretation. Progress messages are determinate when file transfer reports a percentage and indeterminate during execution. Model failures return to explicit answer choices.
+The dedicated worker loads quantised MobileBERT MNLI and FLAN-T5 Small.
+MobileBERT checks both hypotheses for every response. FLAN-T5 samples
+wording for the selected trait; MobileBERT tests bidirectional entailment.
 
-`ModelRequest` contains the question and written answer. `ModelEvent` is a discriminated union of progress, classification result and failure events.
+`ModelRequest` distinguishes answer analysis from question generation.
+`ModelEvent` carries progress, evidence, generated wording or an error.
+Generation failures use the original question with varied phrasing;
+answer-analysis failures require retry.
 
-The Pages build copies the ONNX WebAssembly runtime next to the worker assets. The worker uses a single WASM thread to support ordinary Pages hosting without cross-origin isolation headers.
+The Pages artefact supplies the ONNX WebAssembly runtime. One WASM thread
+allows execution without cross-origin isolation.
+
+`AnswerSource` and `HypothesisEvidence` are re-exported from [evidence](evidence.md)
+for the UI's message handling.

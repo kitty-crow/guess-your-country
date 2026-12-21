@@ -11,7 +11,7 @@ function parseAnswer(value: Json): Answer {
     if (!hasFields(value)) throw new Error('Invalid answer');
     const questionId = value.questionId ?? null;
     const choice = value.value ?? null;
-    if (typeof questionId !== 'string' || !questions.some(q => q.id === questionId) || typeof choice !== 'number' || ![0, .5, 1].includes(choice)) throw new Error('Invalid answer value');
+    if (typeof questionId !== 'string' || !questions.some(q => q.id === questionId) || typeof choice !== 'number' || (!Number.isFinite(choice) || choice < 0 || choice > 1)) throw new Error('Invalid answer value');
     return { questionId, value: choice };
 }
 
@@ -33,7 +33,8 @@ function parsePlace(value: Json): Place {
     const name = value.name ?? null;
     const capital = value.capital ?? '';
     if (typeof iso2 !== 'string' || typeof name !== 'string' || typeof capital !== 'string') throw new Error('Invalid country fields');
-    return { iso2, name, capital };
+    const region = value.subregion ?? '';
+    return { iso2, name, capital, region: typeof region === 'string' ? region : '' };
 }
 
 const path = process.argv[2] ?? null;

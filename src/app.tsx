@@ -1,8 +1,9 @@
 import { getCountries, getStatesOfCountry, getCitiesOfState, type ICity, type IState } from './geography.ts';
 import { render2Frag, type Markup } from './reactHelpers.tsx';
-import { rankCountries, nextQuestion, canGuess, guessCity, rankScore, type Place, type Answer, type Rank } from './engine.ts';
+import { rankCountries, nextQuestion, canGuess, guessCity, rankScore, traceEvidence, type Place, type Answer, type Rank, type EvidenceTrace } from './engine.ts';
 import { limit, type Question } from './questions.ts';
-import type { ModelEvent } from './model.ts';
+import { fallbackWording, forbiddenOrigins } from './questionWording.ts';
+import type { ModelEvent, ModelRequest, AnswerSource, HypothesisEvidence } from './model.ts';
 import { readJson, hasFields } from './json.ts';
 import { makeFeedback, sendFeedback } from './feedback.ts';
 
@@ -19,6 +20,11 @@ let ranks: Rank[] = [];
 let endpoint = '';
 let shown = false;
 let busy = false;
+let generating = false;
+let forbidden: string[] = [];
+let source: AnswerSource = 'written';
+interface ThinkingUpdate { question: Question; evidence: HypothesisEvidence; trace: EvidenceTrace }
+let latest: ThinkingUpdate | null = null;
 
 function mount(node: Markup): void {
     container.replaceChildren(render2Frag(node));
@@ -33,13 +39,15 @@ function click(id: string, handler: () => void): void {
 }
 
 function progress(label: string, percent: number | null): void {
-    mount(<><div role="status"><p>{label}</p><progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>{busy && <div className="actions"><button id="cancel" className="secondary">Cancel</button></div>}</>);
+    const checking = busy ? current : null;
+    mount(<><div role="status"><p>{label}</p>{thinking()}{checking !== null && <p className="muted">Hypotheses: {checking.yes} / {checking.no}</p>}<progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>{busy && <div className="actions"><button id="cancel" className="secondary">Cancel</button></div>}</>);
     if (busy) click('cancel', cancelModel);
 }
 function cancelModel(): void {
     worker.terminate();
     worker = createWorker();
     busy = false;
+    if (generating) { finishQuestion(fallbackWordingForCurrent()); return; }
     if (current) question(current);
 }
 function fail(message: string, retry: () => void): void {
@@ -49,8 +57,9 @@ function fail(message: string, retry: () => void): void {
 
 async function init(): Promise<void> {
     progress('Loading countries', null);
-    places = (await getCountries()).map(place => ({ iso2: place.iso2, name: place.name, capital: place.capital }));
+    places = await getCountries();
     if (places.length === 0) throw new Error('No countries loaded.');
+    forbidden = forbiddenOrigins(places);
     welcome();
 }
 function start(): void {
@@ -60,8 +69,10 @@ function start(): void {
 function welcome(): void {
     busy = false;
     shown = false;
+    generating = false;
     answers = [];
-    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted">Written answers are interpreted on your device. No answer is sent during play.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
+    latest = null;
+    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted">All answers are checked against hypotheses on your device. No answer is sent during play.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
     click('start', advance);
 }
 
@@ -76,20 +87,49 @@ function advance(): void {
         offerGuess();
         return;
     }
+    generateNext(current);
+}
+
+function generateNext(q: Question): void {
+    generating = true;
+    busy = true;
+    progress('Selecting the next hypothesis check', null);
+    const request: ModelRequest = { kind: 'question', question: q, forbidden };
+    worker.postMessage(request);
+}
+
+function fallbackWordingForCurrent(): string {
+    return current === null ? '' : fallbackWording(current);
+}
+
+function finishQuestion(prompt: string): void {
+    generating = false;
+    busy = false;
+    if (current === null) return;
+    current = { ...current, prompt };
     question(current);
 }
 
 function offerGuess(): void {
-    mount(<><p className="progress-label"><span>{answers.length} of {limit} questions</span><span>Ready to guess</span></p><progress max={limit} value={answers.length}/><h2>I have a likely answer.</h2><div className="actions"><button id="reveal" className="primary">Reveal guess</button><button id="continue" className="secondary">Keep asking</button></div></>);
+    mount(<><p className="progress-label"><span>{answers.length} of {limit} questions</span><span>Ready to guess</span></p><progress max={limit} value={answers.length}/>{thinking()}<h2>I have a likely answer.</h2><div className="actions"><button id="reveal" className="primary">Reveal guess</button><button id="continue" className="secondary">Keep asking</button></div></>);
     click('reveal', results);
-    click('continue', () => { if (current) question(current); });
+    click('continue', () => { if (current) generateNext(current); });
 }
 
-function accept(value: number): void {
+function accept(evidence: HypothesisEvidence): void {
     if (!current || shown) return;
-    answers.push({ questionId: current.id, value });
+    const answer = { questionId: current.id, value: evidence.value };
+    latest = { question: current, evidence, trace: traceEvidence(places, answers, answer) };
+    answers.push(answer);
     busy = false;
     advance();
+}
+
+function thinking(): Markup {
+    if (latest === null) return <></>;
+    const { question: q, evidence, trace } = latest;
+    const hypothesis = evidence.value > .5 ? q.yes : evidence.value < .5 ? q.no : 'Neither hypothesis had clear support';
+    return <div className="thinking muted" role="status"><p><strong>Checked:</strong> {hypothesis}.</p>{trace.supported.length > 0 && <p>Fits profiles {trace.regions.length > 0 ? 'in ' + trace.regions.join(', ') + ' (' + trace.supported.join(', ') + ')' : trace.supported.join(', ')}.</p>}{trace.weakened.length > 0 && <p>Less consistent with {trace.weakened.join(', ')}.</p>}</div>;
 }
 
 function question(q: Question, note = ''): void {
@@ -97,6 +137,7 @@ function question(q: Question, note = ''): void {
     mount(<>
         <div className="progress-label"><span>Question {answers.length + 1} of {limit}</span><span>{answers.length} answered</span></div>
         <progress max={limit} value={answers.length} aria-label="Game progress"/>
+        {thinking()}
         <h2>{q.prompt}</h2>
         <div className="answer-list">
             <button id="yes">{q.yes}</button>
@@ -108,9 +149,9 @@ function question(q: Question, note = ''): void {
         <div className="actions"><button className="primary" id="submit">Submit answer</button><button className="secondary" id="restart">Start over</button></div>
         {note && <p role="alert" className="error">{note}</p>}
     </>);
-    click('yes', () => accept(1));
-    click('no', () => accept(0));
-    click('skip', () => accept(.5));
+    click('yes', () => checkAnswer(q, q.yes, 'yes'));
+    click('no', () => checkAnswer(q, q.no, 'no'));
+    click('skip', () => checkAnswer(q, 'Not sure / depends', 'skip'));
     click('restart', welcome);
     click('submit', () => interpret(q));
 }
@@ -122,9 +163,16 @@ function interpret(q: Question): void {
         element('written', HTMLTextAreaElement).focus();
         return;
     }
+    checkAnswer(q, input, 'written');
+}
+
+function checkAnswer(q: Question, answer: string, kind: AnswerSource): void {
+    if (busy) return;
+    source = kind;
     busy = true;
     progress('Preparing MobileBERT', null);
-    worker.postMessage({ question: q, answer: input });
+    const request: ModelRequest = { kind: 'answer', question: q, answer, source: kind };
+    worker.postMessage(request);
 }
 
 function createWorker(): Worker {
@@ -138,7 +186,8 @@ function handleModelEvent(event: MessageEvent<ModelEvent>): void {
     if (!busy) return;
     const message = event.data;
     if (message.type === 'progress') progress(message.label, message.percent);
-    if (message.type === 'result') confirmAnswer(message.value);
+    if (message.type === 'question') finishQuestion(message.prompt);
+    if (message.type === 'result') finishCheck(message.evidence);
     if (message.type === 'error') logModelError(message.message);
 }
 
@@ -148,17 +197,23 @@ function logModelError(message: string): void {
 }
 
 function retryAnswer(): void {
+    if (generating) { finishQuestion(fallbackWordingForCurrent()); return; }
     busy = false;
-    if (current) question(current, 'The model could not process that answer. Try again or choose an answer above.');
+    if (current) question(current, 'The model could not process that answer. Try again; the model is required for every answer.');
 }
 
-function confirmAnswer(value: number): void {
+function finishCheck(evidence: HypothesisEvidence): void {
+    if (source === 'written') { confirmAnswer(evidence); return; }
+    accept(evidence);
+}
+
+function confirmAnswer(evidence: HypothesisEvidence): void {
     const q = current;
     if (!q) return;
     busy = false;
-    const meaning = value === 1 ? q.yes : value === 0 ? q.no : 'Not sure or depends';
+    const meaning = evidence.value > .5 ? q.yes : evidence.value < .5 ? q.no : 'Not sure or depends';
     mount(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>Did I understand correctly?</h2><p>{meaning}</p><div className="actions"><button id="confirm" className="primary">Yes, continue</button><button id="correct" className="secondary">Change answer</button></div></>);
-    click('confirm', () => accept(value));
+    click('confirm', () => accept(evidence));
     click('correct', () => question(q));
 }
 
@@ -166,11 +221,12 @@ function results(): void {
     shown = true;
     const best = ranks[0] ?? null;
     if (!best) return;
-    const evidence = answers.filter(a => a.value !== .5).length;
+    const evidence = answers.filter(a => Math.abs(a.value - .5) >= .1).length;
     const tied = rankScore(ranks, 1) >= best.score * .95;
     const uncertain = evidence < 3 || tied;
     mount(<>
         <p className="progress-label">{answers.length} of {limit} questions</p><progress max={limit} value={answers.length}/>
+        {thinking()}
         <h2>{uncertain ? 'I could not narrow it down confidently.' : 'My guess is ' + best.place.name + '.'}</h2>
         {!uncertain && <p>City: <strong>{guessCity(best.place, answers)}</strong> <span className="muted">(tentative)</span></p>}
         <h3>Leading candidates</h3>
