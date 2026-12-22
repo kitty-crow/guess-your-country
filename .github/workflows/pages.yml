@@ -66,8 +66,8 @@ jobs:
           gzip.exe --version || exit /b 1
           tar.exe --version || exit /b 1
           echo cache-probe>"%RUNNER_TEMP%\guess-country-cache-probe.txt"
-          tar.exe -czf "%RUNNER_TEMP%\guess-country-cache-probe.tar.gz" -C "%RUNNER_TEMP%" guess-country-cache-probe.txt || exit /b 1
-          tar.exe -tzf "%RUNNER_TEMP%\guess-country-cache-probe.tar.gz" || exit /b 1
+          tar.exe --force-local -czf "%RUNNER_TEMP%\guess-country-cache-probe.tar.gz" -C "%RUNNER_TEMP%" guess-country-cache-probe.txt || exit /b 1
+          tar.exe --force-local -tzf "%RUNNER_TEMP%\guess-country-cache-probe.tar.gz" || exit /b 1
           del "%RUNNER_TEMP%\guess-country-cache-probe.txt" "%RUNNER_TEMP%\guess-country-cache-probe.tar.gz"
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
