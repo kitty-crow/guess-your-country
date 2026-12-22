@@ -145,8 +145,6 @@ html.game-active:has(textarea:focus) { scroll-snap-type: none; }
     scroll-snap-align: start;
     overflow-wrap: anywhere;
 }
-.game-active .floatingchat-container-wrap,
-.game-active .floatingchat-container-wrap-mobi { display: none !important; }
 #game .game-stage h2 { margin: 1rem 0 .7rem; }
 .game-stage .answer-list { margin: 1rem 0; }
 .game-stage .actions { margin: .75rem 0; }
@@ -174,5 +172,4 @@ html.game-active:has(textarea:focus) { scroll-snap-type: none; }
 @media (max-width: 540px) {
     .pages-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem; }
     .pages-nav a { text-align: center; padding-inline: .25rem; font-size: .8rem; }
-    .floatingchat-container-wrap, .floatingchat-container-wrap-mobi { display: none !important; }
 }
