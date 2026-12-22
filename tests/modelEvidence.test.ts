@@ -19,6 +19,24 @@ test('question wording rejects direct origin cues or multiple questions', () => 
     expect(eligibleWording('Did people drink tap water? Was it cold?', [])).toBe(false);
 });
 
+test('question wording rejects preambles, lists, wrappers and answer hints', () => {
+    const invalid = [
+        'A few questions: Did people drink tap water?',
+        'HERE IS A QUESTION: Did people drink tap water?',
+        'Question 1. Did people drink tap water?',
+        '1) Did people drink tap water?',
+        '- Did people drink tap water?',
+        '“Did people drink tap water?”',
+        'Did people drink tap water (yes/no)?',
+        'Did people drink tap water?\nWas it cold?',
+        'Did people drink tap water! Was it cold?'
+    ];
+    for (const candidate of invalid) expect(eligibleWording(candidate, [])).toBe(false);
+    expect(eligibleWording('Thinking back, did people drink tap water?', [])).toBe(true);
+    expect(eligibleWording('When you were growing up, was tap water usually safe?', [])).toBe(true);
+    expect(eligibleWording('How often did you drink tap water?', [])).toBe(true);
+});
+
 test('fallback varies wording without altering the selected trait', () => {
     const q = questions[0] ?? null;
     if (q === null) throw new Error('Missing question');

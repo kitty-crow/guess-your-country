@@ -4,11 +4,14 @@ import type { Question } from './questions.ts';
 
 // The generator sees only the selected trait, not candidate origins or user text.
 export function wordingPrompt(question: Question): string {
-    return 'Rewrite this question in natural conversational English. Keep the same meaning and ask just one question: ' + question.prompt;
+    return 'Rewrite this question in natural conversational English. Keep the same meaning. Output exactly one standalone question, without introductions, headings or answer options: ' + question.prompt;
 }
 
 export function eligibleWording(value: string, forbidden: readonly string[]): boolean {
     if (value.length < 12 || value.length > 180 || !value.endsWith('?') || value.split('?').length !== 2) return false;
+    if (/[\r\n:;.!]/.test(value)) return false;
+    if (!/^(?:(?:thinking back|in your experience|where you grew up|when you were growing up|as a child|during your childhood|growing up),\s*)?(?:am|is|are|was|were|do|does|did|have|has|had|can|could|would|will|should|what|when|where|which|who|whose|why|how)\b/i.test(value)) return false;
+    if (/\b(?:a few questions|next question|following question|question for you|answer (?:yes|no)|yes\s*(?:\/|or|\|)\s*no)\b/i.test(value)) return false;
     if (/\b(nationality|native language|mother tongue|what country|which country|what city|which city|where are you from|born in|flag|anthem|currency name)\b/i.test(value)) return false;
     const words = ' ' + value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
     return !forbidden.some(name => {
