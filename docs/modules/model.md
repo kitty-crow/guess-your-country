@@ -9,7 +9,7 @@ the neutral class. See [written evidence](writtenEvidence.md).
 `ModelRequest` distinguishes answer analysis from question generation.
 `ModelEvent` carries progress, evidence, generated wording or an error.
 Both models are retained in one worker for the page lifetime. Loading progress
-can represent browser-cache reads rather than network transfers.
+can represent browser-cache reads rather than network transfers. Progress messages mark hypothesis analysis as ready only after the classifier has loaded; the UI hides the upcoming hypotheses during model preparation and question generation.
 Request IDs and serial inference prevent cancelled responses from updating the game.
 Generation failures use the original question with varied phrasing;
 answer-analysis failures require retry.

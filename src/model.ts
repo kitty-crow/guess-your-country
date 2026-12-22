@@ -15,7 +15,7 @@ if (wasm !== null) {
     wasm.numThreads = 1;
 }
 
-type Status = { type: 'progress'; label: string; percent: number | null };
+type Status = { type: 'progress'; label: string; percent: number | null; hypothesesReady: boolean };
 type Result = { type: 'question'; prompt: string; generated: boolean } | { type: 'result'; evidence: HypothesisEvidence } | { type: 'error'; message: string };
 export type ModelEvent = { requestId: number; event: Status | Result };
 export type ModelRequest = { requestId: number } & ({ kind: 'answer'; question: Question; answer: string; source: AnswerSource } | { kind: 'question'; question: Question; forbidden: readonly string[] });
@@ -30,11 +30,11 @@ const prepare = () => pipeline('zero-shot-classification', 'Xenova/mobilebert-un
     device: 'wasm',
     progress_callback: entry => {
         if (entry.status !== 'progress') return;
-        send({ type: 'progress', label: 'Loading MobileBERT: ' + entry.file, percent: entry.progress });
+        send({ type: 'progress', label: 'Loading the neural answer model. The first download may take a while.', percent: entry.progress, hypothesesReady: false });
     }
 });
 const getClassifier = modelLoader(() => {
-    send({ type: 'progress', label: 'Loading MobileBERT for this session', percent: null });
+    send({ type: 'progress', label: 'Loading the neural answer model. The first download may take a while.', percent: null, hypothesesReady: false });
     return prepare();
 }, true);
 
@@ -47,7 +47,7 @@ function premise(request: AnswerRequest): string {
 
 async function analyse(request: AnswerRequest): Promise<void> {
     const classify = await getClassifier();
-    send({ type: 'progress', label: 'Testing both hypotheses', percent: null });
+    send({ type: 'progress', label: 'Testing both hypotheses', percent: null, hypothesesReady: true });
     if (request.source === 'written') {
         const evidence = await analyseWritten(classify, request.question, request.answer);
         send({ type: 'result', evidence });
@@ -66,11 +66,11 @@ const prepareGenerator = () => pipeline('text2text-generation', 'Xenova/flan-t5-
     dtype: 'q8',
     device: 'wasm',
     progress_callback: entry => {
-        if (entry.status === 'progress') send({ type: 'progress', label: 'Loading question model: ' + entry.file, percent: entry.progress });
+        if (entry.status === 'progress') send({ type: 'progress', label: 'Loading the neural question model. The first download may take a while.', percent: entry.progress, hypothesesReady: false });
     }
 });
 const getGenerator = modelLoader(() => {
-    send({ type: 'progress', label: 'Loading question model for this session', percent: null });
+    send({ type: 'progress', label: 'Loading the neural question model. The first download may take a while.', percent: null, hypothesesReady: false });
     return prepareGenerator();
 });
 
@@ -83,13 +83,13 @@ async function entails(premiseText: string, hypothesisText: string): Promise<boo
 
 async function validQuestion(request: QuestionRequest, candidate: string): Promise<boolean> {
     if (!eligibleWording(candidate, request.forbidden) || candidate === request.question.prompt) return false;
-    send({ type: 'progress', label: 'Checking question meaning', percent: null });
+    send({ type: 'progress', label: 'Checking question meaning', percent: null, hypothesesReady: false });
     return await entails(request.question.prompt, candidate) && await entails(candidate, request.question.prompt);
 }
 
 async function generateQuestion(request: QuestionRequest): Promise<void> {
     const generate = await getGenerator();
-    send({ type: 'progress', label: 'Writing the next question', percent: null });
+    send({ type: 'progress', label: 'Writing the next question', percent: null, hypothesesReady: false });
     const output = await generate(wordingPrompt(request.question), { do_sample: true, temperature: .85, top_k: 40, max_new_tokens: 55 });
     const first = output[0] ?? null;
     const row = Array.isArray(first) ? (first[0] ?? null) : first;

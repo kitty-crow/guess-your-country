@@ -45,8 +45,8 @@ function click(id: string, handler: () => void): void {
     element(id, HTMLButtonElement).addEventListener('click', handler);
 }
 
-function progress(label: string, percent: number | null): void {
-    const checking = busy ? current : null;
+function progress(label: string, percent: number | null, hypothesesReady = false): void {
+    const checking = busy && hypothesesReady ? current : null;
     mount(<><div role="status"><p>{label}</p>{checking !== null && <p className="muted">Hypotheses: {checking.yes} / {checking.no}</p>}<progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>{busy && <div className="actions"><button id="cancel" className="secondary">Cancel</button></div>}{thinking()}</>);
     if (busy) click('cancel', cancelModel);
 }
@@ -203,7 +203,7 @@ function createWorker(): Worker {
 function handleModelEvent(event: MessageEvent<ModelEvent>): void {
     if (!busy || event.data.requestId !== requestId) return;
     const message = event.data.event;
-    if (message.type === 'progress') progress(message.label, message.percent);
+    if (message.type === 'progress') progress(message.label, message.percent, message.hypothesesReady);
     if (message.type === 'question') finishQuestion(message.prompt);
     if (message.type === 'result') finishCheck(message.evidence);
     if (message.type === 'error') logModelError(message.message);
