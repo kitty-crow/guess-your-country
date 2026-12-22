@@ -4,6 +4,7 @@
 - [profiles](modules/profiles.md)
 - [engine](modules/engine.md)
 - [model](modules/model.md)
+- [modelSession](modules/modelSession.md)
 - [evidence](modules/evidence.md)
 - [questionWording](modules/questionWording.md)
 - [feedback](modules/feedback.md)

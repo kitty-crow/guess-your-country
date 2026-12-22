@@ -11,7 +11,8 @@ const root = document.getElementById('game');
 if (!root) throw new Error('Game container missing.');
 const container: HTMLElement = root;
 const base = new URL('../', import.meta.url);
-let worker = createWorker();
+const worker = createWorker();
+let requestId = 0;
 
 let places: Place[] = [];
 let answers: Answer[] = [];
@@ -40,12 +41,11 @@ function click(id: string, handler: () => void): void {
 
 function progress(label: string, percent: number | null): void {
     const checking = busy ? current : null;
-    mount(<><div role="status"><p>{label}</p>{thinking()}{checking !== null && <p className="muted">Hypotheses: {checking.yes} / {checking.no}</p>}<progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>{busy && <div className="actions"><button id="cancel" className="secondary">Cancel</button></div>}</>);
+    mount(<><div role="status"><p>{label}</p>{checking !== null && <p className="muted">Hypotheses: {checking.yes} / {checking.no}</p>}<progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>{busy && <div className="actions"><button id="cancel" className="secondary">Cancel</button></div>}{thinking()}</>);
     if (busy) click('cancel', cancelModel);
 }
 function cancelModel(): void {
-    worker.terminate();
-    worker = createWorker();
+    requestId += 1;
     busy = false;
     if (generating) { finishQuestion(fallbackWordingForCurrent()); return; }
     if (current) question(current);
@@ -94,7 +94,7 @@ function generateNext(q: Question): void {
     generating = true;
     busy = true;
     progress('Selecting the next hypothesis check', null);
-    const request: ModelRequest = { kind: 'question', question: q, forbidden };
+    const request: ModelRequest = { requestId: ++requestId, kind: 'question', question: q, forbidden };
     worker.postMessage(request);
 }
 
@@ -111,7 +111,7 @@ function finishQuestion(prompt: string): void {
 }
 
 function offerGuess(): void {
-    mount(<><p className="progress-label"><span>{answers.length} of {limit} questions</span><span>Ready to guess</span></p><progress max={limit} value={answers.length}/>{thinking()}<h2>I have a likely answer.</h2><div className="actions"><button id="reveal" className="primary">Reveal guess</button><button id="continue" className="secondary">Keep asking</button></div></>);
+    mount(<><p className="progress-label"><span>{answers.length} of {limit} questions</span><span>Ready to guess</span></p><progress max={limit} value={answers.length}/><h2>I have a likely answer.</h2><div className="actions"><button id="reveal" className="primary">Reveal guess</button><button id="continue" className="secondary">Keep asking</button></div>{thinking()}</>);
     click('reveal', results);
     click('continue', () => { if (current) generateNext(current); });
 }
@@ -137,7 +137,6 @@ function question(q: Question, note = ''): void {
     mount(<>
         <div className="progress-label"><span>Question {answers.length + 1} of {limit}</span><span>{answers.length} answered</span></div>
         <progress max={limit} value={answers.length} aria-label="Game progress"/>
-        {thinking()}
         <h2>{q.prompt}</h2>
         <div className="answer-list">
             <button id="yes">{q.yes}</button>
@@ -148,6 +147,7 @@ function question(q: Question, note = ''): void {
         <textarea id="written" maxLength={500} rows={3} placeholder="Your answer"/>
         <div className="actions"><button className="primary" id="submit">Submit answer</button><button className="secondary" id="restart">Start over</button></div>
         {note && <p role="alert" className="error">{note}</p>}
+        {thinking()}
     </>);
     click('yes', () => checkAnswer(q, q.yes, 'yes'));
     click('no', () => checkAnswer(q, q.no, 'no'));
@@ -170,8 +170,8 @@ function checkAnswer(q: Question, answer: string, kind: AnswerSource): void {
     if (busy) return;
     source = kind;
     busy = true;
-    progress('Preparing MobileBERT', null);
-    const request: ModelRequest = { kind: 'answer', question: q, answer, source: kind };
+    progress('Checking your answer', null);
+    const request: ModelRequest = { requestId: ++requestId, kind: 'answer', question: q, answer, source: kind };
     worker.postMessage(request);
 }
 
@@ -183,8 +183,8 @@ function createWorker(): Worker {
 }
 
 function handleModelEvent(event: MessageEvent<ModelEvent>): void {
-    if (!busy) return;
-    const message = event.data;
+    if (!busy || event.data.requestId !== requestId) return;
+    const message = event.data.event;
     if (message.type === 'progress') progress(message.label, message.percent);
     if (message.type === 'question') finishQuestion(message.prompt);
     if (message.type === 'result') finishCheck(message.evidence);
@@ -226,13 +226,13 @@ function results(): void {
     const uncertain = evidence < 3 || tied;
     mount(<>
         <p className="progress-label">{answers.length} of {limit} questions</p><progress max={limit} value={answers.length}/>
-        {thinking()}
         <h2>{uncertain ? 'I could not narrow it down confidently.' : 'My guess is ' + best.place.name + '.'}</h2>
         {!uncertain && <p>City: <strong>{guessCity(best.place, answers)}</strong> <span className="muted">(tentative)</span></p>}
         <h3>Leading candidates</h3>
         <ul className="ranks">{ranks.slice(0, 3).map(row => <li key={row.place.iso2}><span>{row.place.name}</span><span>{(row.score * 100).toFixed(1)}%</span></li>)}</ul>
         <p className="muted">Relative experimental scores, not calibrated probabilities.</p>
         <div className="actions"><button id="feedback" className="primary">Tell me the answer</button><button id="again" className="secondary">Play again</button></div>
+        {thinking()}
     </>);
     click('again', welcome);
     click('feedback', () => correction());

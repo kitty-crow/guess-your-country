@@ -6,6 +6,9 @@ wording for the selected trait; MobileBERT tests bidirectional entailment.
 
 `ModelRequest` distinguishes answer analysis from question generation.
 `ModelEvent` carries progress, evidence, generated wording or an error.
+Both models are retained in one worker for the page lifetime. Loading progress
+can represent browser-cache reads rather than network transfers.
+Request IDs and serial inference prevent cancelled responses from updating the game.
 Generation failures use the original question with varied phrasing;
 answer-analysis failures require retry.
 
