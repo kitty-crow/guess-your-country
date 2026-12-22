@@ -27,6 +27,9 @@ let ratingSent = false;
 let shown = false;
 let busy = false;
 let generating = false;
+let preparing = false;
+let modelsReady = false;
+let questionModelReady = false;
 let forbidden: string[] = [];
 let source: AnswerSource = 'written';
 let writtenDraft = '';
@@ -53,6 +56,7 @@ function progress(label: string, percent: number | null, hypothesesReady = false
 function cancelModel(): void {
     requestId += 1;
     busy = false;
+    if (preparing) { welcome(); return; }
     if (generating) { finishQuestion(fallbackWordingForCurrent()); return; }
     if (current) question(current);
 }
@@ -77,13 +81,32 @@ function welcome(): void {
     busy = false;
     shown = false;
     generating = false;
+    preparing = false;
+    current = null;
     answers = [];
     completedSent = false;
     ratingSent = false;
     writtenDraft = '';
     latest = null;
     mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted">Answers are checked on your device. Starting the game includes anonymous result statistics; training feedback is optional. Please read our <a href="./about/#privacy">privacy notice</a>.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
-    click('start', advance);
+    click('start', startGame);
+}
+
+function startGame(): void {
+    if (modelsReady) { advance(); return; }
+    preparing = true;
+    busy = true;
+    progress('Preparing the neural models. First-time downloads may take a while.', null);
+    const request: ModelRequest = { requestId: ++requestId, kind: 'prepare' };
+    worker.postMessage(request);
+}
+
+function finishPreparation(generatorReady: boolean): void {
+    preparing = false;
+    busy = false;
+    modelsReady = true;
+    questionModelReady = generatorReady;
+    advance();
 }
 
 function advance(): void {
@@ -118,7 +141,7 @@ function finishQuestion(prompt: string): void {
     busy = false;
     if (current === null) return;
     current = { ...current, prompt };
-    question(current);
+    question(current, !questionModelReady && answers.length === 0 ? 'The question model is unavailable. Alternative question wording will be used.' : '');
 }
 
 function offerGuess(): void {
@@ -204,6 +227,7 @@ function handleModelEvent(event: MessageEvent<ModelEvent>): void {
     if (!busy || event.data.requestId !== requestId) return;
     const message = event.data.event;
     if (message.type === 'progress') progress(message.label, message.percent, message.hypothesesReady);
+    if (message.type === 'ready') finishPreparation(message.generatorReady);
     if (message.type === 'question') finishQuestion(message.prompt);
     if (message.type === 'result') finishCheck(message.evidence);
     if (message.type === 'error') logModelError(message.message);
@@ -215,6 +239,12 @@ function logModelError(message: string): void {
 }
 
 function retryAnswer(): void {
+    if (preparing) {
+        preparing = false;
+        busy = false;
+        fail('The neural answer model could not load. Check your connection and try again.', startGame);
+        return;
+    }
     if (generating) { finishQuestion(fallbackWordingForCurrent()); return; }
     busy = false;
     if (current) question(current, 'The model could not process that answer. Try again; the model is required for every answer.');

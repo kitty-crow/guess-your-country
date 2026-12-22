@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { modelLoader } from '../src/modelSession.ts';
+import { modelLoader, prepareModels } from '../src/modelSession.ts';
 
 test('each model is initialised only once, including simultaneous requests', async () => {
     let loads = 0;
@@ -30,4 +30,28 @@ test('required classifier retries a failed initialisation but retains a successf
     expect(await get()).toBe('ready');
     expect(await get()).toBe('ready');
     expect(loads).toBe(2);
+});
+
+test('startup prepares both models sequentially, then reuses their pipelines', async () => {
+    const calls: string[] = [];
+    const answer = modelLoader(async () => { calls.push('answer'); return 'answer model'; }, true);
+    const question = modelLoader(async () => { calls.push('question'); return 'question model'; });
+    expect(await prepareModels(answer, question)).toBe(true);
+    expect(calls).toEqual(['answer', 'question']);
+    expect(await answer()).toBe('answer model');
+    expect(await question()).toBe('question model');
+    expect(await prepareModels(answer, question)).toBe(true);
+    expect(calls).toEqual(['answer', 'question']);
+});
+
+test('startup allows fallback only when the optional question model fails', async () => {
+    const answer = modelLoader(async () => 'answer model', true);
+    const question = modelLoader(async () => { throw new Error('Unavailable'); });
+    expect(await prepareModels(answer, question)).toBe(false);
+    const failedAnswer = modelLoader(async () => { throw new Error('Unavailable'); }, true);
+    let attempted = false;
+    const unneededQuestion = async () => { attempted = true; return 'question model'; };
+    const result = await prepareModels(failedAnswer, unneededQuestion).then(() => 'unexpected success', (error: Error) => error.message);
+    expect(result).toBe('Unavailable');
+    expect(attempted).toBe(false);
 });

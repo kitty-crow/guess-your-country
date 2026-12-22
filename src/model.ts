@@ -1,6 +1,6 @@
 import { env, pipeline } from '@huggingface/transformers';
 import { eligibleWording, fallbackWording, wordingPrompt } from './questionWording.ts';
-import { modelLoader } from './modelSession.ts';
+import { modelLoader, prepareModels } from './modelSession.ts';
 import { analyseWritten } from './writtenEvidence.ts';
 import type { Question } from './questions.ts';
 import { interpretEvidence, type AnswerSource, type HypothesisEvidence } from './evidence.ts';
@@ -16,13 +16,14 @@ if (wasm !== null) {
 }
 
 type Status = { type: 'progress'; label: string; percent: number | null; hypothesesReady: boolean };
-type Result = { type: 'question'; prompt: string; generated: boolean } | { type: 'result'; evidence: HypothesisEvidence } | { type: 'error'; message: string };
+type Result = { type: 'ready'; generatorReady: boolean } | { type: 'question'; prompt: string; generated: boolean } | { type: 'result'; evidence: HypothesisEvidence } | { type: 'error'; message: string };
 export type ModelEvent = { requestId: number; event: Status | Result };
-export type ModelRequest = { requestId: number } & ({ kind: 'answer'; question: Question; answer: string; source: AnswerSource } | { kind: 'question'; question: Question; forbidden: readonly string[] });
+export type ModelRequest = { requestId: number } & ({ kind: 'prepare' } | { kind: 'answer'; question: Question; answer: string; source: AnswerSource } | { kind: 'question'; question: Question; forbidden: readonly string[] });
 type AnswerRequest = Extract<ModelRequest, { kind: 'answer' }>;
 type QuestionRequest = Extract<ModelRequest, { kind: 'question' }>;
 
 let activeRequestId = 0;
+let generatorAvailable = true;
 const send = (event: Status | Result): void => self.postMessage({ requestId: activeRequestId, event });
 const prepare = () => pipeline('zero-shot-classification', 'Xenova/mobilebert-uncased-mnli', {
     dtype: 'q8',
@@ -30,12 +31,15 @@ const prepare = () => pipeline('zero-shot-classification', 'Xenova/mobilebert-un
     device: 'wasm',
     progress_callback: entry => {
         if (entry.status !== 'progress') return;
-        send({ type: 'progress', label: 'Loading the neural answer model. The first download may take a while.', percent: entry.progress, hypothesesReady: false });
+        send({ type: 'progress', label: 'Loading the neural answer model (1 of 2). The first download may take a while.', percent: entry.progress, hypothesesReady: false });
     }
 });
-const getClassifier = modelLoader(() => {
-    send({ type: 'progress', label: 'Loading the neural answer model. The first download may take a while.', percent: null, hypothesesReady: false });
-    return prepare();
+const getClassifier = modelLoader(async () => {
+    send({ type: 'progress', label: 'Loading the neural answer model (1 of 2). The first download may take a while.', percent: null, hypothesesReady: false });
+    const classify = await prepare();
+    send({ type: 'progress', label: 'Preparing the neural answer model', percent: null, hypothesesReady: false });
+    await classify('This is a test.', ['This is a test.'], { hypothesis_template: '{}', multi_label: true });
+    return classify;
 }, true);
 
 function premise(request: AnswerRequest): string {
@@ -66,12 +70,15 @@ const prepareGenerator = () => pipeline('text2text-generation', 'Xenova/flan-t5-
     dtype: 'q8',
     device: 'wasm',
     progress_callback: entry => {
-        if (entry.status === 'progress') send({ type: 'progress', label: 'Loading the neural question model. The first download may take a while.', percent: entry.progress, hypothesesReady: false });
+        if (entry.status === 'progress') send({ type: 'progress', label: 'Loading the neural question model (2 of 2). The first download may take a while.', percent: entry.progress, hypothesesReady: false });
     }
 });
-const getGenerator = modelLoader(() => {
-    send({ type: 'progress', label: 'Loading the neural question model. The first download may take a while.', percent: null, hypothesesReady: false });
-    return prepareGenerator();
+const getGenerator = modelLoader(async () => {
+    send({ type: 'progress', label: 'Loading the neural question model (2 of 2). The first download may take a while.', percent: null, hypothesesReady: false });
+    const generate = await prepareGenerator();
+    send({ type: 'progress', label: 'Preparing the neural question model', percent: null, hypothesesReady: false });
+    await generate('Rewrite: Is this a test?', { do_sample: false, max_new_tokens: 1 });
+    return generate;
 });
 
 async function entails(premiseText: string, hypothesisText: string): Promise<boolean> {
@@ -88,6 +95,10 @@ async function validQuestion(request: QuestionRequest, candidate: string): Promi
 }
 
 async function generateQuestion(request: QuestionRequest): Promise<void> {
+    if (!generatorAvailable) {
+        send({ type: 'question', prompt: fallbackWording(request.question), generated: false });
+        return;
+    }
     const generate = await getGenerator();
     send({ type: 'progress', label: 'Writing the next question', percent: null, hypothesesReady: false });
     const output = await generate(wordingPrompt(request.question), { do_sample: true, temperature: .85, top_k: 40, max_new_tokens: 55 });
@@ -100,6 +111,13 @@ async function generateQuestion(request: QuestionRequest): Promise<void> {
 
 async function handleRequest(request: ModelRequest): Promise<void> {
     activeRequestId = request.requestId;
+    if (request.kind === 'prepare') {
+        await prepareModels(getClassifier, getGenerator).then(available => {
+            generatorAvailable = available;
+            send({ type: 'ready', generatorReady: available });
+        }).catch((error: Error) => send({ type: 'error', message: error.message }));
+        return;
+    }
     if (request.kind === 'question') {
         await generateQuestion(request).catch((error: Error) => {
             console.warn('Question generation failed:', error.message);

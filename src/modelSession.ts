@@ -9,3 +9,9 @@ export function modelLoader<T>(factory: () => Promise<T>, retryFailedLoad = fals
         return pending;
     };
 }
+
+// Prepare the required answer model first, then the optional question model.
+export async function prepareModels<A, Q>(answer: () => Promise<A>, question: () => Promise<Q>): Promise<boolean> {
+    await answer();
+    return question().then(() => true, () => false);
+}
