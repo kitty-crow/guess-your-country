@@ -17,7 +17,4 @@ answer-analysis failures require retry.
 The Pages artefact supplies the ONNX WebAssembly runtime. One WASM thread
 allows execution without cross-origin isolation.
 
-`AnswerSource` and `HypothesisEvidence` are re-exported from [evidence](evidence.md)
-for the UI's message handling.
-
-Written answers also test unasked geographical traits, with progress updates.
+The worker re-exports `AnswerSource`, `HypothesisEvidence` and `AnswerEvidence` from [evidence](evidence.md). `AnswerEvidence` is the answer result consumed by the UI: it carries the primary hypothesis scores and a list of additional supported geographical traits. Multiple-choice answers have an empty list; written answers test unasked traits with progress updates.
