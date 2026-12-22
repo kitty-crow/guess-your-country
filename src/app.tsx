@@ -1,11 +1,12 @@
 import { getCountries, getStatesOfCountry, getCitiesOfState, type ICity, type IState } from './geography.ts';
 import { render2Frag, type Markup } from './reactHelpers.tsx';
-import { rankCountries, nextQuestion, canGuess, cityPrediction, rankScore, traceEvidence, type Place, type Answer, type Rank, type EvidenceTrace } from './engine.ts';
+import { rankCountries, nextQuestion, canGuess, cityPrediction, rankScore, traceEvidence, type Place, type Rank, type EvidenceTrace } from './engine.ts';
 import { limit, type Question } from './questions.ts';
 import { fallbackWording, forbiddenOrigins } from './questionWording.ts';
 import type { ModelEvent, ModelRequest, AnswerSource, HypothesisEvidence } from './model.ts';
 import { readJson, hasFields } from './json.ts';
-import { makeFeedback, sendFeedback } from './feedback.ts';
+import { makeFeedback, sendFeedback, sendResult, trainingAnswer, withdrawFeedback, type TrainingAnswer, type ResultOutcome } from './feedback.ts';
+import { cityNameKey } from './settlements.ts';
 
 const root = document.getElementById('game');
 if (!root) throw new Error('Game container missing.');
@@ -15,10 +16,14 @@ const worker = createWorker();
 let requestId = 0;
 
 let places: Place[] = [];
-let answers: Answer[] = [];
+let answers: TrainingAnswer[] = [];
 let current: Question | null = null;
 let ranks: Rank[] = [];
 let endpoint = '';
+let resultsEndpoint = '';
+let withdrawEndpoint = '';
+let completedSent = false;
+let ratingSent = false;
 let shown = false;
 let busy = false;
 let generating = false;
@@ -64,6 +69,7 @@ async function init(): Promise<void> {
     welcome();
 }
 function start(): void {
+    if (new URL(window.location.href).searchParams.has('withdraw')) { withdrawalForm(); return; }
     init().catch(() => fail('Could not load the country database. Check your connection.', start));
 }
 
@@ -72,9 +78,11 @@ function welcome(): void {
     shown = false;
     generating = false;
     answers = [];
+    completedSent = false;
+    ratingSent = false;
     writtenDraft = '';
     latest = null;
-    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted">All answers are checked against hypotheses on your device. No answer is sent during play.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
+    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted">Answers are checked on your device. Starting the game includes anonymous result statistics; training feedback is optional. Please read our <a href="./about/#privacy">privacy notice</a>.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
     click('start', advance);
 }
 
@@ -119,11 +127,11 @@ function offerGuess(): void {
     click('continue', () => { if (current) generateNext(current); });
 }
 
-function accept(evidence: HypothesisEvidence): void {
+function accept(evidence: HypothesisEvidence, consentedText = ''): void {
     if (!current || shown) return;
     const answer = { questionId: current.id, value: evidence.value };
     latest = { question: current, evidence, trace: traceEvidence(places, answers, answer), written: source === 'written' ? writtenDraft : '' };
-    answers.push(answer);
+    answers.push(trainingAnswer(current, evidence, source, consentedText));
     busy = false;
     advance();
 }
@@ -222,8 +230,8 @@ function confirmAnswer(evidence: HypothesisEvidence): void {
     if (!q) return;
     busy = false;
     const trace = traceEvidence(places, answers, { questionId: q.id, value: evidence.value });
-    mount(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>{q.prompt}</h2><p><strong>Your answer</strong></p><p className="written-preview">{writtenDraft}</p><div className="actions"><button id="confirm" className="primary">Use answer</button><button id="correct" className="secondary">Edit answer</button></div><div className="thinking muted">{profileSupport(trace)}</div></>);
-    click('confirm', () => accept(evidence));
+    mount(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>{q.prompt}</h2><p><strong>Your answer</strong></p><p className="written-preview">{writtenDraft}</p><label><input type="checkbox" id="text-consent" disabled={!endpoint}/> Allow this written answer to be used to fine-tune the model if I later submit training feedback. Do not share names, addresses or identifying details.</label><div className="actions"><button id="confirm" className="primary">Use answer</button><button id="correct" className="secondary">Edit answer</button></div><div className="thinking muted">{profileSupport(trace)}</div></>);
+    click('confirm', () => accept(evidence, element('text-consent', HTMLInputElement).checked ? writtenDraft : ''));
     click('correct', () => { question(q); element('written', HTMLTextAreaElement).focus(); });
 }
 
@@ -243,8 +251,21 @@ function cityResults(best: Rank): Markup {
     </>;
 }
 
+function recordCompletion(): void {
+    if (completedSent || !resultsEndpoint) return;
+    completedSent = true;
+    sendResult(resultsEndpoint, 'completed').catch(() => console.warn('Anonymous statistics unavailable.'));
+}
+
+function recordRating(outcome: ResultOutcome): void {
+    if (ratingSent || !resultsEndpoint) return;
+    ratingSent = true;
+    sendResult(resultsEndpoint, outcome).catch(() => console.warn('Anonymous statistics unavailable.'));
+}
+
 function results(): void {
     shown = true;
+    recordCompletion();
     const best = ranks[0] ?? null;
     if (!best) return;
     const evidence = answers.filter(a => Math.abs(a.value - .5) >= .1).length;
@@ -257,11 +278,18 @@ function results(): void {
         <h3>Country candidates</h3>
         <ul className="ranks">{ranks.slice(0, 3).map(row => <li key={row.place.iso2}><span>{row.place.name}</span><span>{(row.score * 100).toFixed(1)}%</span></li>)}</ul>
         <p className="muted">Relative experimental scores, not calibrated probabilities.</p>
+        {!uncertain && evidence > 0 && <button id="right" className="secondary">{cityPrediction(best.place, answers).candidates.length ? "Country and city are correct" : "Country is correct"}</button>}
         <div className="actions"><button id="feedback" className="primary">Tell me the answer</button><button id="again" className="secondary">Play again</button></div>
         {thinking()}
     </>);
     click('again', welcome);
     click('feedback', () => correction());
+    if (document.getElementById('right')) click('right', () => confirmGuess(best));
+}
+
+function confirmGuess(best: Rank): void {
+    recordRating(cityPrediction(best.place, answers).candidates.length ? 'correct' : 'countryCorrect');
+    thankYou('');
 }
 
 function correction(): void {
@@ -270,16 +298,16 @@ function correction(): void {
             <label htmlFor="country">Country</label>
             <select id="country" required defaultValue=""><option value="">Select a country</option>{places.map(place => <option key={place.iso2} value={place.iso2}>{place.name}</option>)}</select>
             <div id="location-fields"></div>
-            <label><input type="checkbox" id="consent" disabled={!endpoint}/> Share categorised answers and corrected origin for model improvement</label>
-            <p className="muted">{endpoint ? 'Optional. Written responses are not included.' : 'Feedback upload is not configured. Nothing will be sent.'}</p>
-            <div className="actions"><button className="primary" type="submit">Done</button><button className="secondary" type="button" id="back">Back</button></div>
+            <label><input type="checkbox" id="consent" disabled={!endpoint}/> Would you like us to use this game to fine-tune the model?</label>
+            <p className="muted">{endpoint ? 'Optional. We will send your corrected country and city, question responses and model scores, its guesses, and only the written answers you explicitly allowed. Used to improve future model versions. Raw training records are private and kept for up to 180 days.' : 'Training feedback is not configured.'}</p>
+            <div className="actions"><button id="send-correction" className="primary" type="submit">Done</button><button className="secondary" type="button" id="back">Back</button></div>
             <div id="feedback-status" role="status"></div>
         </form></>);
     const country = element('country', HTMLSelectElement);
     country.addEventListener('change', () => loadStates(country.value));
     element('correction', HTMLFormElement).addEventListener('submit', event => {
         event.preventDefault();
-        submitCorrection().catch(() => status('Feedback failed. You may retry without losing your answers.', true));
+        submitCorrection().catch(() => { element('send-correction', HTMLButtonElement).disabled = false; element('back', HTMLButtonElement).disabled = false; status('Feedback failed. You may retry without losing your answers.', true); });
     });
     click('back', results);
 }
@@ -321,18 +349,55 @@ function status(message: string, error = false): void {
     const target = element('feedback-status', HTMLDivElement);
     target.replaceChildren(render2Frag(<p className={error ? 'error' : 'muted'}>{message}</p>));
 }
+function outcome(country: string, name: string): ResultOutcome {
+    const best = ranks[0] ?? null;
+    if (best === null || best.place.iso2 !== country) return 'incorrect';
+    if (!name) return 'countryCorrect';
+    const city = cityPrediction(best.place, answers).candidates[0] ?? null;
+    return city !== null && cityNameKey(city.city.name) === cityNameKey(name) ? 'correct' : 'countryOnly';
+}
+
+function withdrawalForm(): void {
+    mount(<><h2>Withdraw training feedback</h2><form id="withdraw-form"><label htmlFor="receipt">Withdrawal receipt</label><input id="receipt" type="text" required maxLength={36} autoComplete="off"/><div className="actions"><button id="withdraw-submit" type="submit" className="primary">Withdraw</button><button type="button" id="again" className="secondary">Play</button></div></form><div id="feedback-status" role="status"></div></>);
+    click('again', () => { window.history.replaceState(null, '', './'); init().catch(() => fail('Could not load the country database. Check your connection.', start)); });
+    element('withdraw-form', HTMLFormElement).addEventListener('submit', event => {
+        event.preventDefault();
+        const receipt = element('receipt', HTMLInputElement).value.trim();
+        element('withdraw-submit', HTMLButtonElement).disabled = true;
+        status('Withdrawing feedback…');
+        withdrawFeedback(withdrawEndpoint, receipt).then(() => status('Withdrawal request completed.')).catch(() => {
+            element('withdraw-submit', HTMLButtonElement).disabled = false;
+            status('Withdrawal failed. Check your receipt and try again.', true);
+        });
+    });
+}
+
+function thankYou(receipt: string): void {
+    mount(<><h2>Thanks for playing.</h2>{receipt && <><p>Your optional training feedback was sent. Save this receipt to withdraw the submission before it is used in training.</p><p><strong>{receipt}</strong></p><button id="withdraw-now" className="secondary">Withdraw feedback</button><div id="feedback-status" role="status"></div></>}<button id="again" className="primary">Play again</button></>);
+    click('again', welcome);
+    if (receipt && withdrawEndpoint) click('withdraw-now', () => {
+        element('withdraw-now', HTMLButtonElement).disabled = true;
+        status('Withdrawing feedback…');
+        withdrawFeedback(withdrawEndpoint, receipt).then(() => status('Feedback withdrawn.')).catch(() => {
+            element('withdraw-now', HTMLButtonElement).disabled = false;
+            status('Could not withdraw feedback. Please retry.', true);
+        });
+    });
+}
+
 async function submitCorrection(): Promise<void> {
     const country = element('country', HTMLSelectElement).value;
     const city = document.getElementById('city');
     const name = city instanceof HTMLInputElement ? city.value.trim() : '';
     const consent = element('consent', HTMLInputElement).checked;
-    if (consent && endpoint) {
-        status('Sending optional feedback…');
-        element('feedback-status', HTMLDivElement).append(render2Frag(<progress aria-label="Sending feedback"/>));
-        await sendFeedback(endpoint, makeFeedback(country, name, answers, ranks));
-    }
-    mount(<><h2>Thanks for playing.</h2><p>{consent && endpoint ? 'Your feedback was sent.' : 'No feedback was uploaded.'}</p><button id="again" className="primary">Play again</button></>);
-    click('again', welcome);
+    recordRating(outcome(country, name));
+    if (!consent || !endpoint) { thankYou(''); return; }
+    element('send-correction', HTMLButtonElement).disabled = true;
+    element('back', HTMLButtonElement).disabled = true;
+    status('Sending optional feedback…');
+    element('feedback-status', HTMLDivElement).append(render2Frag(<progress aria-label="Sending feedback"/>));
+    const receipt = await sendFeedback(endpoint, makeFeedback(country, name, answers, ranks));
+    thankYou(receipt);
 }
 async function loadConfig(): Promise<void> {
     const response = await fetch(new URL('feedback.json', base));
@@ -341,6 +406,9 @@ async function loadConfig(): Promise<void> {
     if (!hasFields(config)) return;
     const url = config.endpoint ?? '';
     endpoint = typeof url === 'string' && url.startsWith('https://') ? url : '';
+    const stats = config.resultsEndpoint ?? '';
+    resultsEndpoint = typeof stats === 'string' && stats.startsWith('https://') ? stats : '';
+    const withdraw = config.withdrawEndpoint ?? '';
+    withdrawEndpoint = typeof withdraw === 'string' && withdraw.startsWith('https://') ? withdraw : '';
 }
-loadConfig().catch(() => { endpoint = ''; });
-start();
+loadConfig().catch(() => { endpoint = ''; }).then(start);

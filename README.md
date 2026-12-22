@@ -40,9 +40,13 @@ cd ../..
 bun run guards
 ```
 
-## Optional feedback
+## Result statistics and optional feedback
 
-Set an HTTPS endpoint in `feedback.json` to enable an unchecked opt-in control. POST requests use JSON with schema version, app version, question IDs and numeric model-derived evidence scores, three guesses, and the voluntarily supplied correct country code and city. No raw answer, precise address, cookies or account identifier is sent. The server must allow the Pages origin through CORS, validate and rate-limit payloads, and support deletion and retention policies. Nothing is uploaded if no endpoint is configured or consent is unchecked. The feedback import produces a smoothed aggregate snapshot for use by subsequent builds; see the corpus and feedback documentation.
+Completed games and volunteered accuracy outcomes increment anonymous aggregate counters using the result endpoint in `feedback.json`. The public JSON shows counts, not individual sessions or locations. No account, tracking identifier, precise address, cookies or IP address is written to the game stores. Outcome counts are self-reported and are not a representative accuracy benchmark.
+
+Training feedback requires an unchecked final consent control. Each written answer also has its own unchecked permission to include its text. The private schema-1 payload includes the corrected country and city, question prompts, response types, model evidence scores and ranked country and city guesses; written text is included only for answers individually authorised by the player. Credentials are omitted. The server issues a withdrawal receipt, limits retention to 180 days, and protects the training export with an administrator token. See the in-game privacy notice and [corpus and feedback](docs/settlement-corpus.md).
+
+Reviewed exports from the server can be used by `bun scripts/learn-feedback.ts` to produce a smoothed aggregate snapshot for subsequent builds. Do not commit or publish raw training exports.
 
 ## Data and licences
 
