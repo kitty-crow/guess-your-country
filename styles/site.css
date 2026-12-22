@@ -113,3 +113,52 @@ legend { font: 500 1.25rem Georgia, serif; margin-bottom: .5rem; }
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+/* The primary interaction is independent of the evidence that follows it. */
+html.game-active {
+    scroll-padding-top: calc(var(--game-header-height, 4rem) + .75rem);
+    scroll-snap-type: y proximity;
+}
+html.game-active:has(textarea:focus) { scroll-snap-type: none; }
+.game-active .pages-main { padding-top: .75rem; }
+.game-active .play { margin-top: 0; }
+.game-active .play > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.game-stage {
+    display: flow-root;
+    scroll-snap-align: start;
+    overflow-wrap: anywhere;
+}
+.game-active .floatingchat-container-wrap,
+.game-active .floatingchat-container-wrap-mobi { display: none !important; }
+#game .game-stage h2 { margin: 1rem 0 .7rem; }
+.game-stage .answer-list { margin: 1rem 0; }
+.game-stage .actions { margin: .75rem 0; }
+.game-stage .actions > button { min-height: 44px; }
+#game .game-stage .written-preview { margin-bottom: .5rem; }
+#game .game-compact h2 { margin: .5rem 0; }
+.game-compact .answer-list { gap: .35rem; margin: .65rem 0; }
+.game-compact .answer-list button, .game-compact .actions > button {
+    min-height: 44px;
+    padding: .35rem .65rem;
+}
+#game .game-compact label { margin: .45rem 0 .2rem; }
+#game .game-compact textarea { min-height: 52px; height: 3.5rem; padding: .4rem .6rem; }
+.game-compact .actions { gap: .4rem; margin: .5rem 0; }
+#game .game-compact p { margin-bottom: .5rem; }
+.game-stage .actions > button { text-align: center; }
+@media (max-width: 540px) {
+    .game-active .pages-header__inner { min-height: 0; }
+    .game-stage .actions > button { flex: 1 1 8rem; }
+}
+@media (max-height: 400px), (prefers-reduced-motion: reduce) {
+    html.game-active { scroll-snap-type: none; }
+}

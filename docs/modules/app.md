@@ -9,3 +9,8 @@ Written responses preserve the original draft through edits, errors and cancella
 The preview displays the original answer and its geographical evidence, without
 substituting a multiple-choice response. The ranker updates when the player
 chooses Use answer.
+
+Active screens place their primary interaction in a game stage, followed by
+model evidence. The viewport fitter compacts the stage only when its natural
+height exceeds the available space below the sticky header. Evidence and
+oversized content remain in the normal scrolling document.

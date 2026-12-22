@@ -10,6 +10,7 @@
 - [questionWording](modules/questionWording.md)
 - [feedback](modules/feedback.md)
 - [app](modules/app.md)
+- [gameLayout](modules/gameLayout.md)
 - [reactHelpers](modules/reactHelpers.md)
 - [geography](modules/geography.md)
 - [json](modules/json.md)

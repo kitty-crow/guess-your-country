@@ -1,5 +1,5 @@
 import { getCountries, getStatesOfCountry, getCitiesOfState, type ICity, type IState } from './geography.ts';
-import { render2Frag, type Markup } from './reactHelpers.tsx';
+import { bindGameLayout, render2Frag, type Markup } from './gameLayout.ts';
 import { rankCountries, nextQuestion, canGuess, cityPrediction, rankScore, traceEvidence, type Place, type Rank, type EvidenceTrace } from './engine.ts';
 import { limit, type Question } from './questions.ts';
 import { fallbackWording, forbiddenOrigins } from './questionWording.ts';
@@ -11,6 +11,7 @@ import { cityNameKey } from './settlements.ts';
 const root = document.getElementById('game');
 if (!root) throw new Error('Game container missing.');
 const container: HTMLElement = root;
+const fitGame = bindGameLayout(container);
 const base = new URL('../', import.meta.url);
 const worker = createWorker();
 let requestId = 0;
@@ -38,6 +39,11 @@ let latest: ThinkingUpdate | null = null;
 
 function mount(node: Markup): void {
     container.replaceChildren(render2Frag(node));
+    fitGame();
+}
+
+function mountStage(primary: Markup, evidence = thinking()): void {
+    mount(<><div className="game-stage">{primary}</div>{evidence}</>);
 }
 function element<T extends HTMLElement>(id: string, kind: { new(): T }): T {
     const node = document.getElementById(id);
@@ -50,7 +56,7 @@ function click(id: string, handler: () => void): void {
 
 function progress(label: string, percent: number | null, hypothesesReady = false): void {
     const checking = busy && hypothesesReady ? current : null;
-    mount(<><div role="status"><p>{label}</p>{checking !== null && <p className="muted">Hypotheses: {checking.yes} / {checking.no}</p>}<progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>{busy && <div className="actions"><button id="cancel" className="secondary">Cancel</button></div>}{thinking()}</>);
+    mountStage(<><div role="status"><p>{label}</p><progress aria-label={label} max={100} {...(percent === null ? {} : { value: percent })}/>{percent !== null && <p className="muted">{Math.round(percent)}%</p>}</div>{busy && <div className="actions"><button id="cancel" className="secondary">Cancel</button></div>}</>, <>{checking !== null && <p className="thinking muted">Hypotheses: {checking.yes} / {checking.no}</p>}{thinking()}</>);
     if (busy) click('cancel', cancelModel);
 }
 function cancelModel(): void {
@@ -88,7 +94,7 @@ function welcome(): void {
     ratingSent = false;
     writtenDraft = '';
     latest = null;
-    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted">Answers are checked on your device. Starting the game includes anonymous result statistics; training feedback is optional. Please read our <a href="./about/#privacy">privacy notice</a>.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
+    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted"><strong>Responsible AI:</strong> Both neural models run on your device, not in a data centre. They are downloaded initially.</p><p className="muted">Starting the game includes anonymous result statistics; training feedback is optional. Please read our <a href="./about/#privacy">privacy notice</a>.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
     click('start', startGame);
 }
 
@@ -145,7 +151,7 @@ function finishQuestion(prompt: string): void {
 }
 
 function offerGuess(): void {
-    mount(<><p className="progress-label"><span>{answers.length} of {limit} questions</span><span>Ready to guess</span></p><progress max={limit} value={answers.length}/><h2>I have a likely answer.</h2><div className="actions"><button id="reveal" className="primary">Reveal guess</button><button id="continue" className="secondary">Keep asking</button></div>{thinking()}</>);
+    mountStage(<><p className="progress-label"><span>{answers.length} of {limit} questions</span><span>Ready to guess</span></p><progress max={limit} value={answers.length}/><h2>I have a likely answer.</h2><div className="actions"><button id="reveal" className="primary">Reveal guess</button><button id="continue" className="secondary">Keep asking</button></div></>);
     click('reveal', results);
     click('continue', () => { if (current) generateNext(current); });
 }
@@ -172,7 +178,7 @@ function thinking(): Markup {
 
 function question(q: Question, note = ''): void {
     busy = false;
-    mount(<>
+    mountStage(<>
         <div className="progress-label"><span>Question {answers.length + 1} of {limit}</span><span>{answers.length} answered</span></div>
         <progress max={limit} value={answers.length} aria-label="Game progress"/>
         <h2>{q.prompt}</h2>
@@ -185,7 +191,6 @@ function question(q: Question, note = ''): void {
         <textarea id="written" maxLength={500} rows={3} placeholder="Your answer" defaultValue={writtenDraft}/>
         <div className="actions"><button className="primary" id="submit">Submit answer</button><button className="secondary" id="restart">Start over</button></div>
         {note && <p role="alert" className="error">{note}</p>}
-        {thinking()}
     </>);
     const field = element('written', HTMLTextAreaElement);
     field.addEventListener('input', () => { writtenDraft = field.value; });
@@ -260,7 +265,7 @@ function confirmAnswer(evidence: HypothesisEvidence): void {
     if (!q) return;
     busy = false;
     const trace = traceEvidence(places, answers, { questionId: q.id, value: evidence.value });
-    mount(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>{q.prompt}</h2><p><strong>Your answer</strong></p><p className="written-preview">{writtenDraft}</p><label><input type="checkbox" id="text-consent" disabled={!endpoint}/> Allow this written answer to be used to fine-tune the model if I later submit training feedback. Do not share names, addresses or identifying details.</label><div className="actions"><button id="confirm" className="primary">Use answer</button><button id="correct" className="secondary">Edit answer</button></div><div className="thinking muted">{profileSupport(trace)}</div></>);
+    mountStage(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>{q.prompt}</h2><p><strong>Your answer</strong></p><p className="written-preview">{writtenDraft}</p><label><input type="checkbox" id="text-consent" disabled={!endpoint}/> Allow this written answer to be used to fine-tune the model if I later submit training feedback. Do not share names, addresses or identifying details.</label><div className="actions"><button id="confirm" className="primary">Use answer</button><button id="correct" className="secondary">Edit answer</button></div></>, <div className="thinking muted">{profileSupport(trace)}</div>);
     click('confirm', () => accept(evidence, element('text-consent', HTMLInputElement).checked ? writtenDraft : ''));
     click('correct', () => { question(q); element('written', HTMLTextAreaElement).focus(); });
 }
@@ -310,7 +315,6 @@ function results(): void {
         <p className="muted">Relative experimental scores, not calibrated probabilities.</p>
         {!uncertain && evidence > 0 && <button id="right" className="secondary">{cityPrediction(best.place, answers).candidates.length ? "Country and city are correct" : "Country is correct"}</button>}
         <div className="actions"><button id="feedback" className="primary">Tell me the answer</button><button id="again" className="secondary">Play again</button></div>
-        {thinking()}
     </>);
     click('again', welcome);
     click('feedback', () => correction());
