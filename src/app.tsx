@@ -24,7 +24,8 @@ let busy = false;
 let generating = false;
 let forbidden: string[] = [];
 let source: AnswerSource = 'written';
-interface ThinkingUpdate { question: Question; evidence: HypothesisEvidence; trace: EvidenceTrace }
+let writtenDraft = '';
+interface ThinkingUpdate { question: Question; evidence: HypothesisEvidence; trace: EvidenceTrace; written: string }
 let latest: ThinkingUpdate | null = null;
 
 function mount(node: Markup): void {
@@ -71,12 +72,14 @@ function welcome(): void {
     shown = false;
     generating = false;
     answers = [];
+    writtenDraft = '';
     latest = null;
     mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted">All answers are checked against hypotheses on your device. No answer is sent during play.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
     click('start', advance);
 }
 
 function advance(): void {
+    writtenDraft = '';
     ranks = rankCountries(places, answers);
     current = nextQuestion(ranks, answers);
     if (!current) {
@@ -119,17 +122,21 @@ function offerGuess(): void {
 function accept(evidence: HypothesisEvidence): void {
     if (!current || shown) return;
     const answer = { questionId: current.id, value: evidence.value };
-    latest = { question: current, evidence, trace: traceEvidence(places, answers, answer) };
+    latest = { question: current, evidence, trace: traceEvidence(places, answers, answer), written: source === 'written' ? writtenDraft : '' };
     answers.push(answer);
     busy = false;
     advance();
 }
 
+function profileSupport(trace: EvidenceTrace): Markup {
+    return <>{trace.supported.length > 0 && <p>Fits profiles {trace.regions.length > 0 ? 'in ' + trace.regions.join(', ') + ' (' + trace.supported.join(', ') + ')' : trace.supported.join(', ')}.</p>}{trace.weakened.length > 0 && <p>Less consistent with {trace.weakened.join(', ')}.</p>}{trace.supported.length === 0 && trace.weakened.length === 0 && <p>No clear geographical evidence from this answer.</p>}</>;
+}
+
 function thinking(): Markup {
     if (latest === null) return <></>;
-    const { question: q, evidence, trace } = latest;
+    const { question: q, evidence, trace, written } = latest;
     const hypothesis = evidence.value > .5 ? q.yes : evidence.value < .5 ? q.no : 'Neither hypothesis had clear support';
-    return <div className="thinking muted" role="status"><p><strong>Checked:</strong> {hypothesis}.</p>{trace.supported.length > 0 && <p>Fits profiles {trace.regions.length > 0 ? 'in ' + trace.regions.join(', ') + ' (' + trace.supported.join(', ') + ')' : trace.supported.join(', ')}.</p>}{trace.weakened.length > 0 && <p>Less consistent with {trace.weakened.join(', ')}.</p>}</div>;
+    return <div className="thinking muted" role="status"><p><strong>Checked:</strong> {written || hypothesis}</p>{profileSupport(trace)}</div>;
 }
 
 function question(q: Question, note = ''): void {
@@ -144,11 +151,13 @@ function question(q: Question, note = ''): void {
             <button id="skip">Not sure / depends</button>
         </div>
         <label htmlFor="written">Or write your own answer</label>
-        <textarea id="written" maxLength={500} rows={3} placeholder="Your answer"/>
+        <textarea id="written" maxLength={500} rows={3} placeholder="Your answer" defaultValue={writtenDraft}/>
         <div className="actions"><button className="primary" id="submit">Submit answer</button><button className="secondary" id="restart">Start over</button></div>
         {note && <p role="alert" className="error">{note}</p>}
         {thinking()}
     </>);
+    const field = element('written', HTMLTextAreaElement);
+    field.addEventListener('input', () => { writtenDraft = field.value; });
     click('yes', () => checkAnswer(q, q.yes, 'yes'));
     click('no', () => checkAnswer(q, q.no, 'no'));
     click('skip', () => checkAnswer(q, 'Not sure / depends', 'skip'));
@@ -158,7 +167,8 @@ function question(q: Question, note = ''): void {
 
 function interpret(q: Question): void {
     if (busy) return;
-    const input = element('written', HTMLTextAreaElement).value.trim();
+    writtenDraft = element('written', HTMLTextAreaElement).value;
+    const input = writtenDraft.trim();
     if (!input) {
         element('written', HTMLTextAreaElement).focus();
         return;
@@ -211,10 +221,10 @@ function confirmAnswer(evidence: HypothesisEvidence): void {
     const q = current;
     if (!q) return;
     busy = false;
-    const meaning = evidence.value > .5 ? q.yes : evidence.value < .5 ? q.no : 'Not sure or depends';
-    mount(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>Did I understand correctly?</h2><p>{meaning}</p><div className="actions"><button id="confirm" className="primary">Yes, continue</button><button id="correct" className="secondary">Change answer</button></div></>);
+    const trace = traceEvidence(places, answers, { questionId: q.id, value: evidence.value });
+    mount(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>{q.prompt}</h2><p><strong>Your answer</strong></p><p className="written-preview">{writtenDraft}</p><div className="actions"><button id="confirm" className="primary">Use answer</button><button id="correct" className="secondary">Edit answer</button></div><div className="thinking muted">{profileSupport(trace)}</div></>);
     click('confirm', () => accept(evidence));
-    click('correct', () => question(q));
+    click('correct', () => { question(q); element('written', HTMLTextAreaElement).focus(); });
 }
 
 function results(): void {

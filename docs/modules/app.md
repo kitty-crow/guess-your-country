@@ -5,4 +5,7 @@ worker, then update the joint hypothesis distribution. Each new decision
 node requests generated wording. Progress bars cover model loading and
 inference; the evidence summary displays profile likelihood changes.
 Cancellation ignores the obsolete request without unloading either model.
-Written responses require confirmation before the ranker updates.
+Written responses preserve the original draft through edits, errors and cancellation.
+The preview displays the original answer and its geographical evidence, without
+substituting a multiple-choice response. The ranker updates when the player
+chooses Use answer.

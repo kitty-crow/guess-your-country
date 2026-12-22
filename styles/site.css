@@ -108,3 +108,8 @@ legend { font: 500 1.25rem Georgia, serif; margin-bottom: .5rem; }
 
 .thinking { border-left: 2px solid var(--game-line); padding-left: .8rem; margin: .85rem 0; }
 #game .thinking p { margin: .25rem 0; }
+
+.written-preview {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

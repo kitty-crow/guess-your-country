@@ -1,6 +1,7 @@
 import { env, pipeline } from '@huggingface/transformers';
 import { eligibleWording, fallbackWording, wordingPrompt } from './questionWording.ts';
 import { modelLoader } from './modelSession.ts';
+import { analyseWritten } from './writtenEvidence.ts';
 import type { Question } from './questions.ts';
 import { interpretEvidence, type AnswerSource, type HypothesisEvidence } from './evidence.ts';
 
@@ -47,6 +48,11 @@ function premise(request: AnswerRequest): string {
 async function analyse(request: AnswerRequest): Promise<void> {
     const classify = await getClassifier();
     send({ type: 'progress', label: 'Testing both hypotheses', percent: null });
+    if (request.source === 'written') {
+        const evidence = await analyseWritten(classify, request.question, request.answer);
+        send({ type: 'result', evidence });
+        return;
+    }
     const labels = [request.question.yes, request.question.no];
     const result = await classify(premise(request), labels, { hypothesis_template: '{}.', multi_label: true });
     const first = Array.isArray(result) ? (result[0] ?? null) : result;

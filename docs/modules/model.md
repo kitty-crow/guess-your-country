@@ -3,6 +3,8 @@
 The dedicated worker loads quantised MobileBERT MNLI and FLAN-T5 Small.
 MobileBERT checks both hypotheses for every response, using the same pinned model revision as corpus distillation. FLAN-T5 samples
 wording for the selected trait; MobileBERT tests bidirectional entailment.
+Written responses use full three-class NLI probabilities rather than dropping
+the neutral class. See [written evidence](writtenEvidence.md).
 
 `ModelRequest` distinguishes answer analysis from question generation.
 `ModelEvent` carries progress, evidence, generated wording or an error.
