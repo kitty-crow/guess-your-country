@@ -101,11 +101,28 @@ export function splitHypotheses(rows: readonly HypothesisRank[], question: Quest
     return { question, yesMass, noMass, gain: Math.max(0, entropy(yesMass) - residual), yes, no };
 }
 
+// Focus on distinguishing settlements once one country is clearly ahead.
+function localRows(rows: readonly HypothesisRank[], ranks: readonly Rank[]): HypothesisRank[] {
+    const first = ranks[0] ?? null;
+    if (first === null || first.score < .35 || first.score < 2 * rankScore(ranks, 1)) return [];
+    const local = rows.filter(row => row.hypothesis.place.iso2 === first.place.iso2 && row.hypothesis.city !== null);
+    if (local.length < 2) return [];
+    const mass = local.reduce((total, row) => total + row.score, 0);
+    return local.map(row => ({ ...row, score: row.score / mass }));
+}
+
 export function nextSplit(ranks: readonly Rank[], answers: readonly Answer[]): BinarySplit | null {
     if (answers.length >= limit || ranks.length === 0) return null;
     const remaining = questions.filter(q => !answers.some(a => a.questionId === q.id));
     const rows = rankHypotheses(ranks.map(row => row.place), answers);
-    return remaining.map(q => splitHypotheses(rows, q)).sort((a, b) => b.gain - a.gain)[0] ?? null;
+    const local = localRows(rows, ranks);
+    const focus = local.length ? Math.min(.85, rankScore(ranks, 0)) : 0;
+    const best = remaining.map(q => {
+        const split = splitHypotheses(rows, q);
+        const priority = split.gain * (1 - focus) + (local.length ? focus * splitHypotheses(local, q).gain : 0);
+        return { split, priority };
+    }).sort((a, b) => b.priority - a.priority)[0] ?? null;
+    return best === null ? null : best.split;
 }
 
 export function nextQuestion(ranks: readonly Rank[], answers: readonly Answer[]): Question | null {
@@ -132,15 +149,34 @@ function cityRank(row: HypothesisRank): CityRank[] {
 }
 
 export function rankCities(place: Place, answers: readonly Answer[]): CityRank[] {
-    return rankHypotheses([place], answers).flatMap(cityRank);
+    return rankHypotheses([place], answers).flatMap(cityRank)
+        .sort((a, b) => b.score - a.score || b.city.population - a.city.population);
 }
 
-export function guessCity(place: Place, answers: readonly Answer[]): string {
+export interface CityPrediction {
+    candidates: readonly CityRank[];
+    unprofiledScore: number;
+    status: 'confident' | 'tentative' | 'tied' | 'unprofiled';
+}
+
+export function cityPrediction(place: Place, answers: readonly Answer[]): CityPrediction {
     const ranks = rankCities(place, answers);
     const best = ranks[0] ?? null;
     const next = ranks[1] ?? null;
-    if (best === null || best.score < .5 || (next !== null && best.score < next.score * 2)) return 'Not enough evidence';
-    return best.city.name;
+    const unprofiledScore = Math.max(0, 1 - ranks.reduce((total, row) => total + row.score, 0));
+    const candidates = ranks.slice(0, 3);
+    if (best === null) return { candidates, unprofiledScore, status: 'unprofiled' };
+    if (next !== null && next.score >= best.score * .95) return { candidates, unprofiledScore, status: 'tied' };
+    const confident = next !== null && best.score >= .5 && best.score >= next.score * 2;
+    return { candidates, unprofiledScore, status: confident ? 'confident' : 'tentative' };
+}
+
+// Strict confidence is only required for early stopping and the conservative
+// release benchmark. Final results always show the ranked candidates.
+export function guessCity(place: Place, answers: readonly Answer[]): string {
+    const prediction = cityPrediction(place, answers);
+    const best = prediction.candidates[0] ?? null;
+    return prediction.status === 'confident' && best !== null ? best.city.name : 'Not enough evidence';
 }
 
 export function rankScore(ranks: readonly Rank[], index: number): number {

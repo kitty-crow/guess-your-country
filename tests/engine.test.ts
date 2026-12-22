@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { rankCountries, rankHypotheses, splitHypotheses, nextQuestion, canGuess, guessCity, rankCities, traceEvidence, type Answer } from '../src/engine.ts';
+import { rankCountries, rankHypotheses, splitHypotheses, nextQuestion, canGuess, guessCity, cityPrediction, rankCities, traceEvidence, type Answer } from '../src/engine.ts';
 import { questions, limit } from '../src/questions.ts';
 
 const places = [
@@ -67,4 +67,45 @@ test('evidence trace reflects the actual update and skips are neutral', () => {
     expect(posterior.score).toBeGreaterThan(prior.score);
     expect(traceEvidence(places, [], water).supported).toContain('Venezuela');
     expect(traceEvidence(places, [], { ...water, value: .5 }).supported).toEqual([]);
+});
+
+test('weak city evidence still produces named candidates without claiming confidence', () => {
+    const japan = { iso2: 'JP', name: 'Japan', capital: 'Tokyo', region: '' };
+    const answers = [{ questionId: 'snow', value: 1 }, { questionId: 'heat', value: 1 }];
+    const result = cityPrediction(japan, answers);
+    const best = result.candidates[0] ?? null;
+    expect(best === null ? '' : best.city.name).toBe('Sapporo');
+    expect(result.status === 'confident').toBe(false);
+    expect(result.candidates.length).toBe(3);
+    expect(result.unprofiledScore + rankCities(japan, answers).reduce((sum, row) => sum + row.score, 0)).toBeCloseTo(1);
+});
+
+test('tied cities are shown as tentative and not judged confident', () => {
+    const place = { iso2: 'VE', name: 'Venezuela', capital: 'Caracas', region: '' };
+    const result = cityPrediction(place, []);
+    expect(result.status).toBe('tied');
+    const best = result.candidates[0] ?? null;
+    const next = result.candidates[1] ?? null;
+    if (best === null || next === null) throw new Error('Missing city candidates');
+    expect(best.city.population).toBeGreaterThanOrEqual(next.city.population);
+    expect(guessCity(place, [])).toBe('Not enough evidence');
+});
+
+test('unprofiled countries are distinguished from low-confidence cities', () => {
+    const result = cityPrediction({ iso2: 'XX', name: 'Unknown', capital: '', region: '' }, []);
+    expect(result.status).toBe('unprofiled');
+    expect(result.candidates).toEqual([]);
+    expect(result.unprofiledScore).toBe(1);
+});
+
+test('a clear country lead shifts questions towards settlement distinctions', () => {
+    const candidates = [...places.slice(0, 2), { iso2: 'GB', name: 'United Kingdom', capital: 'London', region: '' }];
+    const answers = [{ questionId: 'water', value: 0 }, { questionId: 'power', value: 1 }, { questionId: 'fuel', value: 0 }, { questionId: 'savings', value: 1 }];
+    const ranks = rankCountries(candidates, answers);
+    const best = ranks[0] ?? null;
+    if (best === null) throw new Error('Missing leading country');
+    expect(best.place.iso2).toBe('VE');
+    expect(best.score).toBeGreaterThan(.8);
+    const next = nextQuestion(ranks, answers);
+    expect(next === null ? '' : next.id).toBe('ac');
 });

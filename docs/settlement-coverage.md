@@ -39,9 +39,7 @@ The legacy experimental profiles lack survey validation.
 Missing traits are neutral. Country evidence for the 168 countries and territories in this
 catalogue is incomplete.
 
-The city scorer abstains when evidence is weak or tied, rather than presenting
-a capital or the largest city as an inferred result. Most new cities cannot
-yet be uniquely distinguished from these weak physical and infrastructure features alone. Binary split selection maximises expected information gain over joint country and settlement candidates.
+The final result shows the leading city candidates and their conditional scores, including the mass assigned to unprofiled places. Weak or tied scores are marked tentative; exact ties are ordered by population without changing scores. Early stopping and the conservative accuracy benchmark still require strong city evidence. Most new cities cannot yet be uniquely distinguished from these weak physical and infrastructure features alone. Binary split selection emphasises information gain among the leading country’s settlements once that country has a sufficiently clear lead.
 
 ## Research phases
 

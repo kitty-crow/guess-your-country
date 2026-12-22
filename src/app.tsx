@@ -1,6 +1,6 @@
 import { getCountries, getStatesOfCountry, getCitiesOfState, type ICity, type IState } from './geography.ts';
 import { render2Frag, type Markup } from './reactHelpers.tsx';
-import { rankCountries, nextQuestion, canGuess, guessCity, rankScore, traceEvidence, type Place, type Answer, type Rank, type EvidenceTrace } from './engine.ts';
+import { rankCountries, nextQuestion, canGuess, cityPrediction, rankScore, traceEvidence, type Place, type Answer, type Rank, type EvidenceTrace } from './engine.ts';
 import { limit, type Question } from './questions.ts';
 import { fallbackWording, forbiddenOrigins } from './questionWording.ts';
 import type { ModelEvent, ModelRequest, AnswerSource, HypothesisEvidence } from './model.ts';
@@ -227,6 +227,22 @@ function confirmAnswer(evidence: HypothesisEvidence): void {
     click('correct', () => { question(q); element('written', HTMLTextAreaElement).focus(); });
 }
 
+function scoreLabel(score: number): string {
+    return score > 0 && score < .001 ? '<0.1%' : (score * 100).toFixed(1) + '%';
+}
+
+function cityResults(best: Rank): Markup {
+    const prediction = cityPrediction(best.place, answers);
+    const city = prediction.candidates[0] ?? null;
+    if (city === null) return <p>City: no profiled settlements in {best.place.name}.</p>;
+    return <>
+        <p>City: <strong>{city.city.name}</strong> {prediction.status !== 'confident' && <span className="muted">(tentative)</span>}</p>
+        <h3>City candidates in {best.place.name}</h3>
+        <ul className="ranks">{prediction.candidates.map(row => <li key={row.city.id}><span>{row.city.name}</span><span>{scoreLabel(row.score)}</span></li>)}</ul>
+        <p className="muted">Unprofiled places: {scoreLabel(prediction.unprofiledScore)}. {prediction.status === 'tied' ? 'Leading cities are closely matched; exact ties are ordered by population.' : 'City scores are conditional on this country.'}</p>
+    </>;
+}
+
 function results(): void {
     shown = true;
     const best = ranks[0] ?? null;
@@ -237,8 +253,8 @@ function results(): void {
     mount(<>
         <p className="progress-label">{answers.length} of {limit} questions</p><progress max={limit} value={answers.length}/>
         <h2>{uncertain ? 'I could not narrow it down confidently.' : 'My guess is ' + best.place.name + '.'}</h2>
-        {!uncertain && <p>City: <strong>{guessCity(best.place, answers)}</strong> <span className="muted">(tentative)</span></p>}
-        <h3>Leading candidates</h3>
+        {evidence > 0 && cityResults(best)}
+        <h3>Country candidates</h3>
         <ul className="ranks">{ranks.slice(0, 3).map(row => <li key={row.place.iso2}><span>{row.place.name}</span><span>{(row.score * 100).toFixed(1)}%</span></li>)}</ul>
         <p className="muted">Relative experimental scores, not calibrated probabilities.</p>
         <div className="actions"><button id="feedback" className="primary">Tell me the answer</button><button id="again" className="secondary">Play again</button></div>

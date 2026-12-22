@@ -12,10 +12,11 @@ of 0.5 leaves the distribution unchanged.
 - `Rank` holds a place and its score; `rankCountries` sums the joint distribution by country.
 - `BinarySplit` contains the question, branch masses, conditional distributions and expected information gain.
 - `splitHypotheses(rows, question)` calculates a yes/no decision node.
-- `nextSplit(ranks, answers)` selects the unused trait with greatest information gain; `nextQuestion` returns its question.
+- `nextSplit(ranks, answers)` selects the unused trait with greatest information gain, increasingly weighting settlement distinctions once a country clearly leads; `nextQuestion` returns its question.
 - `rankScore` reads a ranked score, returning zero for an absent rank.
 - `CityRank` contains a settlement and conditional score; `rankCities` ranks settlements within a country.
-- `guessCity` returns a sufficiently separated settlement or 'Not enough evidence'.
+- `CityPrediction` contains ranked candidates, unprofiled score mass and a confidence status. `cityPrediction` always returns up to three ranked named candidates if profiles exist, plus unprofiled mass and a confidence status. Exact city score ties are ordered by population without altering the scores.
+- `guessCity` requires a sufficiently separated settlement for early stopping and the conservative benchmark; it does not determine whether to show a final city candidate.
 - `canGuess` checks the early stopping thresholds for country and city.
 - `EvidenceTrace` contains supported and weakened countries and supported subregions; `traceEvidence` calculates these from the likelihood change caused by one answer.
 
