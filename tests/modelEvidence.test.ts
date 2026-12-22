@@ -6,9 +6,10 @@ import { questions } from '../src/questions.ts';
 test('all answer types use model evidence rather than fixed choice weights', () => {
     expect(interpretEvidence(.85, .15, 'yes').value).toBeCloseTo(.85);
     expect(interpretEvidence(.15, .85, 'no').value).toBeCloseTo(.15);
-    expect(interpretEvidence(.85, .15, 'no').value).toBe(.5);
+    expect(interpretEvidence(.85, .15, 'no').value).toBeCloseTo(.3);
+    expect(interpretEvidence(.15, .15, 'yes').value).toBeCloseTo(.7);
     expect(interpretEvidence(.85, .15, 'skip').value).toBe(.5);
-    expect(interpretEvidence(.56, .44, 'written').value).toBe(.5);
+    expect(interpretEvidence(.56, .44, 'written').value).toBeCloseTo(.56);
 });
 
 test('question wording rejects direct origin cues or multiple questions', () => {

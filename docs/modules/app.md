@@ -14,3 +14,5 @@ Active screens place their primary interaction in a game stage, followed by
 model evidence. The viewport fitter compacts the stage only when its natural
 height exceeds the available space below the sticky header. Evidence and
 oversized content remain in the normal scrolling document.
+
+Unsupported written responses retain their draft for clarification. Result and receipt actions share a two-column grid.

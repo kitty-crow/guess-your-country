@@ -21,10 +21,11 @@ test('next question is unique and bounded', () => {
     const answers: Answer[] = [];
     for (let i = 0; i < limit; i += 1) {
         const question = nextQuestion(rankCountries(places, answers), answers);
-        if (!question) throw new Error('Question pool exhausted');
+        if (!question) break;
         expect(answers.some(answer => answer.questionId === question.id)).toBe(false);
         answers.push({ questionId: question.id, value: .5 });
     }
+    expect(answers.length).toBeGreaterThan(0);
     expect(nextQuestion(rankCountries(places, answers), answers)).toBeNull();
     expect(canGuess(rankCountries(places, answers), answers)).toBe(false);
 });
@@ -108,4 +109,17 @@ test('a clear country lead shifts questions towards settlement distinctions', ()
     expect(best.score).toBeGreaterThan(.8);
     const next = nextQuestion(ranks, answers);
     expect(next === null ? '' : next.id).toBe('ac');
+});
+
+test('additional traits influence rankings without repeating questions', () => {
+    const answer = { questionId: 'power', value: .5, related: [{ questionId: 'water', value: 0 }, { questionId: 'snow', value: 0 }] };
+    expect(rankCountries(places, [answer])).toEqual(rankCountries(places, answer.related));
+    expect(rankCountries(places, [answer, { questionId: 'water', value: 0 }])).toEqual(rankCountries(places, answer.related));
+    const next = nextQuestion(rankCountries(places, [answer]), [answer]);
+    expect(next === null || !['power', 'water', 'snow'].includes(next.id)).toBe(true);
+    expect(traceEvidence(places, [], answer).supported.length).toBeGreaterThan(0);
+});
+test('uninformative splits are not asked', () => {
+    const unknown = [{ iso2: 'XX', name: 'Unknown', capital: '', region: '' }, { iso2: 'XY', name: 'Unknown 2', capital: '', region: '' }];
+    expect(nextQuestion(rankCountries(unknown, []), [])).toBeNull();
 });

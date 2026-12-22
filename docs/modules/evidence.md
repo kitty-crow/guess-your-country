@@ -1,8 +1,8 @@
 # evidence
 
-`AnswerSource` identifies the selected or written response.
-`HypothesisEvidence` contains both entailment scores and the soft branch
-weight. `interpretEvidence(yesScore, noScore, source)` converts independent
-scores to a value between zero and one. Skips, conflicting choices and
-ambiguous scores yield 0.5. Written evidence has a narrower margin threshold
-so clear but partial support can produce a smaller ranking adjustment.
+`AnswerSource` identifies the response type. `HypothesisEvidence` holds the
+entailment scores and branch weight. `interpretEvidence` uses the model's
+agreement to weight selected statements without reversing their direction.
+Written answers use continuous evidence; explicit skips stay neutral.
+`TraitEvidence` identifies an independent characteristic and its weight.
+`AnswerEvidence` includes additional traits identified in the written answer.

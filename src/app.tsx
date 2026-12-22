@@ -1,9 +1,9 @@
 import { getCountries, getStatesOfCountry, getCitiesOfState, type ICity, type IState } from './geography.ts';
 import { bindGameLayout, render2Frag, type Markup } from './gameLayout.ts';
-import { rankCountries, nextQuestion, canGuess, cityPrediction, rankScore, traceEvidence, type Place, type Rank, type EvidenceTrace } from './engine.ts';
-import { limit, type Question } from './questions.ts';
+import { rankCountries, nextQuestion, observations, canGuess, cityPrediction, rankScore, traceEvidence, type Place, type Rank, type EvidenceTrace } from './engine.ts';
+import { limit, questions, type Question } from './questions.ts';
 import { fallbackWording, forbiddenOrigins } from './questionWording.ts';
-import type { ModelEvent, ModelRequest, AnswerSource, HypothesisEvidence } from './model.ts';
+import type { ModelEvent, ModelRequest, AnswerSource, AnswerEvidence } from './model.ts';
 import { readJson, hasFields } from './json.ts';
 import { makeFeedback, sendFeedback, sendResult, trainingAnswer, withdrawFeedback, type TrainingAnswer, type ResultOutcome } from './feedback.ts';
 import { cityNameKey } from './settlements.ts';
@@ -34,7 +34,7 @@ let questionModelReady = false;
 let forbidden: string[] = [];
 let source: AnswerSource = 'written';
 let writtenDraft = '';
-interface ThinkingUpdate { question: Question; evidence: HypothesisEvidence; trace: EvidenceTrace; written: string }
+interface ThinkingUpdate { question: Question; evidence: AnswerEvidence; trace: EvidenceTrace; written: string }
 let latest: ThinkingUpdate | null = null;
 
 function mount(node: Markup): void {
@@ -94,7 +94,7 @@ function welcome(): void {
     ratingSent = false;
     writtenDraft = '';
     latest = null;
-    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted"><strong>Responsible AI:</strong> This game runs its neural models on your device, not in a data centre.</p><p className="muted">Starting the game includes anonymous result statistics; training feedback is optional. Please read our <a href="./about/#privacy">privacy notice</a>.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
+    mount(<><p>Answer up to twenty questions about where you grew up.</p><p className="muted"><strong>Responsible AI:</strong> This game runs its neural models on your device, not in a data centre.</p><p className="muted">Playing records anonymous results. Training feedback is optional. Read our <a href="./privacy/">privacy notice</a>.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
     click('start', startGame);
 }
 
@@ -156,23 +156,23 @@ function offerGuess(): void {
     click('continue', () => { if (current) generateNext(current); });
 }
 
-function accept(evidence: HypothesisEvidence, consentedText = ''): void {
+function accept(evidence: AnswerEvidence, consentedText = ''): void {
     if (!current || shown) return;
-    const answer = { questionId: current.id, value: evidence.value };
+    const answer = { questionId: current.id, value: evidence.value, related: evidence.related };
     latest = { question: current, evidence, trace: traceEvidence(places, answers, answer), written: source === 'written' ? writtenDraft : '' };
-    answers.push(trainingAnswer(current, evidence, source, consentedText));
+    answers.push(trainingAnswer(current, evidence, source, consentedText, evidence.related));
     busy = false;
     advance();
 }
 
 function profileSupport(trace: EvidenceTrace): Markup {
-    return <>{trace.supported.length > 0 && <p>Fits profiles {trace.regions.length > 0 ? 'in ' + trace.regions.join(', ') + ' (' + trace.supported.join(', ') + ')' : trace.supported.join(', ')}.</p>}{trace.weakened.length > 0 && <p>Less consistent with {trace.weakened.join(', ')}.</p>}{trace.supported.length === 0 && trace.weakened.length === 0 && <p>No clear geographical evidence from this answer.</p>}</>;
+    return <>{trace.supported.length > 0 && <p>Fits profiles {trace.regions.length > 0 ? 'in ' + trace.regions.join(', ') + ' (' + trace.supported.join(', ') + ')' : trace.supported.join(', ')}.</p>}{trace.weakened.length > 0 && <p>Less consistent with {trace.weakened.join(', ')}.</p>}</>;
 }
 
 function thinking(): Markup {
-    if (latest === null) return <></>;
+    if (latest === null || (latest.evidence.value === .5 && latest.evidence.related.length === 0)) return <></>;
     const { question: q, evidence, trace, written } = latest;
-    const hypothesis = evidence.value > .5 ? q.yes : evidence.value < .5 ? q.no : 'Neither hypothesis had clear support';
+    const hypothesis = evidence.value > .5 ? q.yes : evidence.value < .5 ? q.no : 'Additional clues';
     return <div className="thinking muted" role="status"><p><strong>Checked:</strong> {written || hypothesis}</p>{profileSupport(trace)}</div>;
 }
 
@@ -185,7 +185,7 @@ function question(q: Question, note = ''): void {
         <div className="answer-list">
             <button id="yes">{q.yes}</button>
             <button id="no">{q.no}</button>
-            <button id="skip">Not sure / depends</button>
+            <button id="skip">Not sure / skip</button>
         </div>
         <label htmlFor="written">Or write your own answer</label>
         <textarea id="written" maxLength={500} rows={3} placeholder="Your answer" defaultValue={writtenDraft}/>
@@ -217,7 +217,9 @@ function checkAnswer(q: Question, answer: string, kind: AnswerSource): void {
     source = kind;
     busy = true;
     progress('Checking your answer', null);
-    const request: ModelRequest = { requestId: ++requestId, kind: 'answer', question: q, answer, source: kind };
+    const known = new Set([...answers, ...observations(answers)].map(item => item.questionId));
+    const candidates = questions.filter(item => item.id !== q.id && !known.has(item.id));
+    const request: ModelRequest = { requestId: ++requestId, kind: 'answer', question: q, answer, source: kind, candidates };
     worker.postMessage(request);
 }
 
@@ -255,17 +257,22 @@ function retryAnswer(): void {
     if (current) question(current, 'The model could not process that answer. Try again; the model is required for every answer.');
 }
 
-function finishCheck(evidence: HypothesisEvidence): void {
+function finishCheck(evidence: AnswerEvidence): void {
     if (source === 'written') { confirmAnswer(evidence); return; }
     accept(evidence);
 }
 
-function confirmAnswer(evidence: HypothesisEvidence): void {
+function confirmAnswer(evidence: AnswerEvidence): void {
     const q = current;
     if (!q) return;
     busy = false;
-    const trace = traceEvidence(places, answers, { questionId: q.id, value: evidence.value });
-    mountStage(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>{q.prompt}</h2><p><strong>Your answer</strong></p><p className="written-preview">{writtenDraft}</p><label><input type="checkbox" id="text-consent" disabled={!endpoint}/> Allow this written answer to be used to fine-tune the model if I later submit training feedback. Do not share names, addresses or identifying details.</label><div className="actions"><button id="confirm" className="primary">Use answer</button><button id="correct" className="secondary">Edit answer</button></div></>, <div className="thinking muted">{profileSupport(trace)}</div>);
+    const trace = traceEvidence(places, answers, { questionId: q.id, value: evidence.value, related: evidence.related });
+    if (trace.supported.length === 0 && trace.weakened.length === 0) {
+        question(q, 'Could you give more detail about what it was like where you grew up?');
+        return;
+    }
+    const clues = evidence.related.flatMap(trait => questions.filter(item => item.id === trait.questionId).map(item => trait.value > .5 ? item.yes : item.no));
+    mountStage(<><p className="progress-label">Question {answers.length + 1} of {limit}</p><progress max={limit} value={answers.length}/><h2>{q.prompt}</h2><p><strong>Your answer</strong></p><p className="written-preview">{writtenDraft}</p><label><input type="checkbox" id="text-consent" disabled={!endpoint}/> Allow this written answer to be used to fine-tune the model if I later submit training feedback. Do not share names, addresses or identifying details.</label><div className="actions"><button id="confirm" className="primary">Use answer</button><button id="correct" className="secondary">Edit answer</button></div></>, <div className="thinking muted">{clues.length > 0 && <ul>{clues.map(clue => <li key={clue}>{clue}</li>)}</ul>}{profileSupport(trace)}</div>);
     click('confirm', () => accept(evidence, element('text-consent', HTMLInputElement).checked ? writtenDraft : ''));
     click('correct', () => { question(q); element('written', HTMLTextAreaElement).focus(); });
 }
@@ -303,7 +310,7 @@ function results(): void {
     recordCompletion();
     const best = ranks[0] ?? null;
     if (!best) return;
-    const evidence = answers.filter(a => Math.abs(a.value - .5) >= .1).length;
+    const evidence = observations(answers).filter(a => Math.abs(a.value - .5) >= .1).length;
     const tied = rankScore(ranks, 1) >= best.score * .95;
     const uncertain = evidence < 3 || tied;
     mount(<>
@@ -312,9 +319,8 @@ function results(): void {
         {evidence > 0 && cityResults(best)}
         <h3>Country candidates</h3>
         <ul className="ranks">{ranks.slice(0, 3).map(row => <li key={row.place.iso2}><span>{row.place.name}</span><span>{(row.score * 100).toFixed(1)}%</span></li>)}</ul>
-        <p className="muted">Relative experimental scores, not calibrated probabilities.</p>
-        {!uncertain && evidence > 0 && <button id="right" className="secondary">{cityPrediction(best.place, answers).candidates.length ? "Country and city are correct" : "Country is correct"}</button>}
-        <div className="actions"><button id="feedback" className="primary">Tell me the answer</button><button id="again" className="secondary">Play again</button></div>
+        <p className="muted">Relative scores, not probabilities.</p>
+        <div className="actions result-actions">{!uncertain && evidence > 0 && <button id="right" className="secondary">{cityPrediction(best.place, answers).candidates.length ? "Country and city are correct" : "Country is correct"}</button>}<button id="feedback" className="primary">Tell me the answer</button><button id="again" className="secondary">Play again</button></div>
     </>);
     click('again', welcome);
     click('feedback', () => correction());
@@ -407,7 +413,7 @@ function withdrawalForm(): void {
 }
 
 function thankYou(receipt: string): void {
-    mount(<><h2>Thanks for playing.</h2>{receipt && <><p>Your optional training feedback was sent. Save this receipt to withdraw the submission before it is used in training.</p><p><strong>{receipt}</strong></p><button id="withdraw-now" className="secondary">Withdraw feedback</button><div id="feedback-status" role="status"></div></>}<button id="again" className="primary">Play again</button></>);
+    mount(<><h2>Thanks for playing.</h2>{receipt && <><p>Feedback sent. Save this receipt to withdraw your submission.</p><p className="written-preview"><strong>{receipt}</strong></p></>}<div className="actions">{receipt && <button id="withdraw-now" className="secondary">Withdraw feedback</button>}<button id="again" className="primary">Play again</button></div>{receipt && <div id="feedback-status" role="status"></div>}</>);
     click('again', welcome);
     if (receipt && withdrawEndpoint) click('withdraw-now', () => {
         element('withdraw-now', HTMLButtonElement).disabled = true;

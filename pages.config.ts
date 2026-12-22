@@ -8,6 +8,7 @@ export default definePages({
   pages: [
     { from: "templates/index.html", route: "/" },
     { from: "templates/about.html", route: "/about/", legacy: ["about.html"] },
+    { from: "templates/privacy.html", route: "/privacy/" },
     { from: "templates/readme.html", route: "/readme/", legacy: ["readme.html"] },
     { from: "templates/404.html", route: "/404.html", keepSource: true }
   ],

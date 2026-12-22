@@ -7,3 +7,5 @@
 `ResultOutcome` identifies one anonymous completion or accuracy category. `sendResult` sends only the outcome to the separate statistics endpoint. `withdrawFeedback` sends a receipt to remove a previously submitted training record.
 
 Only private, reviewed exports should be passed to the learning importer. The published aggregate contains counts and scores instead of individual records.
+
+The client includes additional inferred traits in each training answer; the existing server schema retains the primary evidence and consented text.

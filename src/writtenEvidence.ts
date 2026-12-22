@@ -1,5 +1,5 @@
 import { MobileBertForSequenceClassification, type ZeroShotClassificationPipeline } from '@huggingface/transformers';
-import { interpretEvidence, type HypothesisEvidence } from './evidence.ts';
+import { interpretEvidence, type HypothesisEvidence, type AnswerEvidence, type TraitEvidence } from './evidence.ts';
 import type { Question } from './questions.ts';
 
 interface Inference {
@@ -48,10 +48,22 @@ async function infer(classifier: ZeroShotClassificationPipeline, premise: string
     return nliProbabilities(Float32Array.from([0, 1, 2], index => Number(logits._getitem(index).item())));
 }
 
-export async function analyseWritten(classifier: ZeroShotClassificationPipeline, question: Question, answer: string): Promise<HypothesisEvidence> {
-    const premise = writtenPremise(question, answer);
+async function inferTrait(classifier: ZeroShotClassificationPipeline, premise: string, question: Question): Promise<HypothesisEvidence> {
     const [positive, negative] = writtenHypotheses(question);
     const yes = await infer(classifier, premise, positive);
     const no = await infer(classifier, premise, negative);
     return writtenSupport(yes, no, question.id === 'snow');
+}
+
+export async function analyseWritten(classifier: ZeroShotClassificationPipeline, question: Question, answer: string, candidates: readonly Question[], progress: (percent: number) => void): Promise<AnswerEvidence> {
+    const premise = writtenPremise(question, answer);
+    const evidence = await inferTrait(classifier, premise, question);
+    const related: TraitEvidence[] = [];
+    if (premise !== answer.trim().replaceAll('’', "'") || answer.trim().split(/\s+/).length < 3) return { ...evidence, related };
+    for (const [index, candidate] of candidates.entries()) {
+        const support = await inferTrait(classifier, premise, candidate);
+        if (Math.max(support.yes, support.no) >= .8 && Math.abs(support.value - .5) >= .225) related.push({ questionId: candidate.id, value: support.value });
+        progress((index + 1) / candidates.length * 100);
+    }
+    return { ...evidence, related: related.sort((a, b) => Math.abs(b.value - .5) - Math.abs(a.value - .5)).slice(0, 4) };
 }

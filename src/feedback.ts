@@ -1,12 +1,12 @@
-import { cityPrediction, type Answer, type Rank } from './engine.ts';
-import type { AnswerSource, HypothesisEvidence } from './evidence.ts';
+import { cityPrediction, type EnrichedAnswer, type Rank } from './engine.ts';
+import type { AnswerSource, HypothesisEvidence, TraitEvidence } from './evidence.ts';
 import type { Question } from './questions.ts';
 import { readJson, hasFields } from './json.ts';
 import version from '../version.json';
 
 export type ResultOutcome = 'completed' | 'correct' | 'countryOnly' | 'incorrect' | 'countryCorrect';
 
-export interface TrainingAnswer extends Answer {
+export interface TrainingAnswer extends EnrichedAnswer {
     source: AnswerSource;
     prompt: string;
     yesHypothesis: string;
@@ -32,8 +32,8 @@ export interface Feedback {
     consentVersion: string;
 }
 
-export function trainingAnswer(question: Question, evidence: HypothesisEvidence, source: AnswerSource, consentedText: string): TrainingAnswer {
-    return { questionId: question.id, value: evidence.value, source, prompt: question.prompt, yesHypothesis: question.yes, noHypothesis: question.no, yes: evidence.yes, no: evidence.no, text: source === 'written' ? consentedText.trim() : '', textConsent: source === 'written' && consentedText.trim().length > 0 };
+export function trainingAnswer(question: Question, evidence: HypothesisEvidence, source: AnswerSource, consentedText: string, related: readonly TraitEvidence[] = []): TrainingAnswer {
+    return { questionId: question.id, value: evidence.value, related, source, prompt: question.prompt, yesHypothesis: question.yes, noHypothesis: question.no, yes: evidence.yes, no: evidence.no, text: source === 'written' ? consentedText.trim() : '', textConsent: source === 'written' && consentedText.trim().length > 0 };
 }
 
 export function makeFeedback(country: string, city: string, answers: readonly TrainingAnswer[], ranks: readonly Rank[]): Feedback {

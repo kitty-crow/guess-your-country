@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="Privacy notice and training feedback withdrawal.">
+  <title>Privacy | Guess Your Country</title>
+  <!-- pages:head -->
+  <link rel="stylesheet" href="../styles/site.css">
+</head>
+<body class="pages-body">
+  <a class="pages-skip" href="#content">Skip to content</a>
+  <header class="pages-header" data-pages-header>
+    <div class="pages-header__inner">
+      <a class="pages-brand" href="../">Guess Your Country</a>
+      <nav class="pages-nav" aria-label="Primary navigation">
+        <a href="../">Play</a>
+        <a href="../about/">About</a>
+        <a href="../privacy/" aria-current="page">Privacy</a>
+        <a href="../readme/">README</a>
+      </nav>
+      <button class="pages-theme" type="button" data-theme-toggle aria-label="Change colour theme" aria-pressed="false">
+        <span class="pages-theme__track" aria-hidden="true"><span class="pages-theme__thumb"></span></span>
+        <span data-theme-label aria-hidden="true">☀️</span>
+      </button>
+    </div>
+  </header>
+  <main id="content" class="pages-main"><article class="prose"><h1>Privacy notice</h1><p>Guess Your Country is operated by <a href="https://kittycrow.dev">Kitty Crow</a>. Responsible AI: this game runs its neural models on your device, not in a data centre. Anonymous statistics and optional consented training feedback involve network requests.</p><h2>Game statistics</h2><p>Starting the game includes anonymous result statistics. When you finish, the server increments a completed-game count. If you confirm or correct the guess, it also increments a count of the outcome. These totals are public JSON statistics. The statistics database stores no location, question answers, IP address, account identifier, cookies, timestamp or individual game record. Ordinary HTTPS requests necessarily expose network information to hosting and network services; the game does not persist that information in either results store.</p><h2>Optional model training</h2><p>Training feedback is not required to play. When you write an answer, you can explicitly allow that answer to be included in future fine-tuning. Nothing from that choice is uploaded unless you also opt in when submitting your corrected country and city. With that second consent, the server receives your correction, question prompts, response types, numerical evidence and hypothesis scores, the model's country and city guesses, and any written answers you individually allowed. Please omit names, addresses, contact details and other identifying information.</p><p>Private training records are used to improve the question interpretation and location-ranking models in future versions. They are not published in the statistics API. Records are retained for up to 180 days, or until earlier withdrawal or removal; reviewed aggregate model weights may remain in later versions. Save your receipt if you want to withdraw your feedback. Withdrawal removes the stored submission; it cannot reverse a model update already completed. For privacy queries, contact Kitty Crow through the developer website.</p><p><a class="primary withdrawal-link" href="../?withdraw=1">Withdraw feedback using receipt</a></p></article></main>
+  <footer class="pages-footer">
+    <span>By <a href="https://kittycrow.dev">Kitty Crow</a> · <span data-version>v…</span></span>
+    <span data-pages-footer-links><a href="https://github.com/kitty-crow/guess-your-country">GitHub</a> · <a href="../privacy/">Privacy</a> · <a href="../?withdraw=1">Withdraw feedback</a></span>
+  </footer>
+  
+  <!-- pages:body -->
+</body>
+</html>

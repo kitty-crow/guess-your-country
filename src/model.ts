@@ -3,9 +3,9 @@ import { eligibleWording, fallbackWording, wordingPrompt } from './questionWordi
 import { modelLoader, prepareModels } from './modelSession.ts';
 import { analyseWritten } from './writtenEvidence.ts';
 import type { Question } from './questions.ts';
-import { interpretEvidence, type AnswerSource, type HypothesisEvidence } from './evidence.ts';
+import { interpretEvidence, type AnswerSource, type AnswerEvidence } from './evidence.ts';
 
-export type { AnswerSource, HypothesisEvidence } from './evidence.ts';
+export type { AnswerSource, HypothesisEvidence, AnswerEvidence } from './evidence.ts';
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
@@ -16,9 +16,9 @@ if (wasm !== null) {
 }
 
 type Status = { type: 'progress'; label: string; percent: number | null; hypothesesReady: boolean };
-type Result = { type: 'ready'; generatorReady: boolean } | { type: 'question'; prompt: string; generated: boolean } | { type: 'result'; evidence: HypothesisEvidence } | { type: 'error'; message: string };
+type Result = { type: 'ready'; generatorReady: boolean } | { type: 'question'; prompt: string; generated: boolean } | { type: 'result'; evidence: AnswerEvidence } | { type: 'error'; message: string };
 export type ModelEvent = { requestId: number; event: Status | Result };
-export type ModelRequest = { requestId: number } & ({ kind: 'prepare' } | { kind: 'answer'; question: Question; answer: string; source: AnswerSource } | { kind: 'question'; question: Question; forbidden: readonly string[] });
+export type ModelRequest = { requestId: number } & ({ kind: 'prepare' } | { kind: 'answer'; question: Question; answer: string; source: AnswerSource; candidates: readonly Question[] } | { kind: 'question'; question: Question; forbidden: readonly string[] });
 type AnswerRequest = Extract<ModelRequest, { kind: 'answer' }>;
 type QuestionRequest = Extract<ModelRequest, { kind: 'question' }>;
 
@@ -46,14 +46,14 @@ function premise(request: AnswerRequest): string {
     const { question, answer } = request;
     const direct = answer.trim().toLowerCase().replace(/[.!?]+$/, '');
     const response = direct === 'yes' ? question.yes : direct === 'no' ? question.no : answer;
-    return 'Where I grew up: ' + question.prompt + ' My answer: ' + response;
+    return response;
 }
 
 async function analyse(request: AnswerRequest): Promise<void> {
     const classify = await getClassifier();
     send({ type: 'progress', label: 'Testing both hypotheses', percent: null, hypothesesReady: true });
     if (request.source === 'written') {
-        const evidence = await analyseWritten(classify, request.question, request.answer);
+        const evidence = await analyseWritten(classify, request.question, request.answer, request.candidates, percent => send({ type: 'progress', label: 'Checking further clues', percent, hypothesesReady: false }));
         send({ type: 'result', evidence });
         return;
     }
@@ -63,7 +63,7 @@ async function analyse(request: AnswerRequest): Promise<void> {
     if (first === null) throw new Error('The model returned no hypothesis scores.');
     const yes = first.scores[first.labels.indexOf(request.question.yes)] ?? 0;
     const no = first.scores[first.labels.indexOf(request.question.no)] ?? 0;
-    send({ type: 'result', evidence: interpretEvidence(yes, no, request.source) });
+    send({ type: 'result', evidence: { ...interpretEvidence(yes, no, request.source), related: [] } });
 }
 
 const prepareGenerator = () => pipeline('text2text-generation', 'Xenova/flan-t5-small', {

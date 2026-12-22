@@ -19,3 +19,5 @@ allows execution without cross-origin isolation.
 
 `AnswerSource` and `HypothesisEvidence` are re-exported from [evidence](evidence.md)
 for the UI's message handling.
+
+Written answers also test unasked geographical traits, with progress updates.

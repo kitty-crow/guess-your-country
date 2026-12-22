@@ -1,3 +1,4 @@
+import type { TraitEvidence } from './evidence.ts';
 import { learned, learnedTrait } from './learning.ts';
 import { questions, limit, type Question } from './questions.ts';
 import { countrySeeds } from './profiles.ts';
@@ -9,9 +10,19 @@ export interface Place {
     capital: string;
     region: string;
 }
-export interface Answer {
-    questionId: string;
-    value: number;
+export interface EnrichedAnswer extends TraitEvidence { related: readonly TraitEvidence[]; }
+export type Answer = TraitEvidence | EnrichedAnswer;
+
+export function observations(answers: readonly Answer[]): TraitEvidence[] {
+    const traits = new Map<string, TraitEvidence>();
+    for (const answer of answers) {
+        const related = 'related' in answer ? answer.related : [];
+        for (const trait of related) {
+            if (!traits.has(trait.questionId)) traits.set(trait.questionId, trait);
+        }
+        if (answer.value !== .5) traits.set(answer.questionId, { questionId: answer.questionId, value: answer.value });
+    }
+    return [...traits.values()];
 }
 export interface Rank {
     place: Place;
@@ -65,9 +76,10 @@ export function branchProbability(hypothesis: Hypothesis, questionId: string): n
 }
 
 export function rankHypotheses(places: readonly Place[], answers: readonly Answer[]): HypothesisRank[] {
+    const traits = observations(answers);
     const rows = hypotheses(places).map(hypothesis => ({
         hypothesis,
-        weight: answers.reduce((weight, answer) => {
+        weight: traits.reduce((weight, answer) => {
             const yes = branchProbability(hypothesis, answer.questionId);
             return weight * (answer.value * yes + (1 - answer.value) * (1 - yes)) * 2;
         }, hypothesis.prior)
@@ -113,7 +125,8 @@ function localRows(rows: readonly HypothesisRank[], ranks: readonly Rank[]): Hyp
 
 export function nextSplit(ranks: readonly Rank[], answers: readonly Answer[]): BinarySplit | null {
     if (answers.length >= limit || ranks.length === 0) return null;
-    const remaining = questions.filter(q => !answers.some(a => a.questionId === q.id));
+    const known = new Set([...answers, ...observations(answers)].map(answer => answer.questionId));
+    const remaining = questions.filter(q => !known.has(q.id));
     const rows = rankHypotheses(ranks.map(row => row.place), answers);
     const local = localRows(rows, ranks);
     const focus = local.length ? Math.min(.85, rankScore(ranks, 0)) : 0;
@@ -122,7 +135,7 @@ export function nextSplit(ranks: readonly Rank[], answers: readonly Answer[]): B
         const priority = split.gain * (1 - focus) + (local.length ? focus * splitHypotheses(local, q).gain : 0);
         return { split, priority };
     }).sort((a, b) => b.priority - a.priority)[0] ?? null;
-    return best === null ? null : best.split;
+    return best === null || best.priority < .001 ? null : best.split;
 }
 
 export function nextQuestion(ranks: readonly Rank[], answers: readonly Answer[]): Question | null {
@@ -131,7 +144,7 @@ export function nextQuestion(ranks: readonly Rank[], answers: readonly Answer[])
 }
 
 export function canGuess(ranks: readonly Rank[], answers: readonly Answer[]): boolean {
-    const decisive = answers.filter(a => Math.abs(a.value - .5) >= .1).length;
+    const decisive = observations(answers).filter(a => Math.abs(a.value - .5) >= .1).length;
     const first = rankScore(ranks, 0);
     const second = rankScore(ranks, 1);
     const best = ranks[0] ?? null;
@@ -192,21 +205,24 @@ export interface EvidenceTrace {
 }
 
 export function traceEvidence(places: readonly Place[], previous: readonly Answer[], answer: Answer): EvidenceTrace {
-    const groups = new Map<string, { mass: number; supportedMass: number }>();
-    for (const row of rankHypotheses(places, previous)) {
-        const country = row.hypothesis.place.iso2;
-        const group = groups.get(country) ?? { mass: 0, supportedMass: 0 };
-        const yes = branchProbability(row.hypothesis, answer.questionId);
-        const factor = 2 * (answer.value * yes + (1 - answer.value) * (1 - yes));
-        groups.set(country, { mass: group.mass + row.score, supportedMass: group.supportedMass + row.score * factor });
-    }
-    const changes = places.map(place => {
-        const group = groups.get(place.iso2) ?? { mass: 0, supportedMass: 0 };
-        return { place, ratio: group.mass > 0 ? group.supportedMass / group.mass : 1, score: group.supportedMass };
-    });
-    const supporting = changes.filter(row => row.ratio > 1.04).sort((a, b) => b.score - a.score);
+    const before = rankCountries(places, previous);
+    const after = rankCountries(places, [...previous, answer]);
+    const prior = new Map(before.map(row => [row.place.iso2, row.score]));
+    const changes = after.map(row => ({ place: row.place, change: row.score - (prior.get(row.place.iso2) ?? 0) }));
+    const supporting = changes.filter(row => row.change > 1e-9).sort((a, b) => b.change - a.change);
     const regions = [...new Set(supporting.slice(0, 8).map(row => row.place.region).filter(Boolean))].slice(0, 3);
     const supported = supporting.slice(0, 3).map(row => row.place.name);
-    const weakened = changes.filter(row => row.ratio < .96).sort((a, b) => a.ratio - b.ratio).slice(0, 3).map(row => row.place.name);
+    const weakened = changes.filter(row => row.change < -1e-9).sort((a, b) => a.change - b.change).slice(0, 3).map(row => row.place.name);
+    if (supported.length === 0 && weakened.length === 0) return traceSettlements(places, previous, answer);
     return { supported, weakened, regions };
+}
+
+function traceSettlements(places: readonly Place[], previous: readonly Answer[], answer: Answer): EvidenceTrace {
+    const before = rankHypotheses(places, previous).flatMap(cityRank);
+    const after = rankHypotheses(places, [...previous, answer]).flatMap(cityRank);
+    const prior = new Map(before.map(row => [row.city.id, row.score]));
+    const changes = after.map(row => ({ name: row.city.name, change: row.score - (prior.get(row.city.id) ?? 0) }));
+    const supported = changes.filter(row => row.change > 1e-9).sort((a, b) => b.change - a.change).slice(0, 3).map(row => row.name);
+    const weakened = changes.filter(row => row.change < -1e-9).sort((a, b) => a.change - b.change).slice(0, 3).map(row => row.name);
+    return { supported, weakened, regions: [] };
 }
