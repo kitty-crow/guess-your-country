@@ -94,7 +94,7 @@ function welcome(): void {
     ratingSent = false;
     writtenDraft = '';
     latest = null;
-    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted"><strong>Responsible AI:</strong> Both neural models run on your device, not in a data centre. They are downloaded initially.</p><p className="muted">Starting the game includes anonymous result statistics; training feedback is optional. Please read our <a href="./about/#privacy">privacy notice</a>.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
+    mount(<><p>Answer questions about everyday life where you grew up. I will try to guess your country and city in twenty questions or fewer.</p><p className="muted"><strong>Responsible AI:</strong> This game runs its neural models on your device, not in a data centre.</p><p className="muted">Starting the game includes anonymous result statistics; training feedback is optional. Please read our <a href="./about/#privacy">privacy notice</a>.</p><div className="actions"><button className="primary" id="start">Start game</button></div></>);
     click('start', startGame);
 }
 
